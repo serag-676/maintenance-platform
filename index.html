@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>فولدرات المشاريع — الصيانة وتوزيعة الفنيين</title>
+  <title>منصة المشاريع — الصيانة وتوزيعة الفنيين</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
@@ -13,49 +13,34 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen">
   <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="text-xl font-bold text-white">فولدرات المشاريع</h1>
-      <p class="text-xs text-slate-400">اختر فولدر المشروع واسقط ملفاتك (Excel / CSV / JSON) أو أضف بياناتك وتوزيعة الفنيين وصور الكمباوند بداخله</p>
+      <h1 class="text-xl font-bold text-white">منصة فولدرات المشاريع</h1>
+      <p class="text-xs text-slate-400">تنقل بين الفولدرات الستة وارفع ملفات Excel أو CSV أو JSON وتوزيعة الفنيين والصور</p>
     </div>
     <div class="flex gap-2">
-      <button onclick="exportFolderJSON()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700">تصدير الفولدر JSON</button>
-      <button onclick="resetAll()" class="bg-rose-950 hover:bg-rose-900 text-rose-200 text-xs px-3 py-2 rounded-lg border border-rose-800">إعادة ضبط</button>
+      <button onclick="exportCurrentFolder()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700">تصدير الفولدر JSON</button>
+      <button onclick="resetPlatform()" class="bg-rose-950 hover:bg-rose-900 text-rose-200 text-xs px-3 py-2 rounded-lg border border-rose-800">إعادة ضبط</button>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto p-6 space-y-6">
-    <!-- فولدرات المشاريع مع الصور -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="folders-grid"></section>
+    <!-- شريط الفولدرات الستة -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-amber-300">فولدرات المشاريع (6 فولدرات)</h2>
+        <span class="text-xs text-slate-400">اضغط على أي فولدر للانتقال إليه</span>
+      </div>
+      <div id="folders-bar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+    </section>
 
-    <!-- محتوى الفولدر النشط -->
-    <section id="folder-workspace" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+    <!-- مساحة عمل الفولدر المحدد -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div class="flex items-center gap-4">
-          <img id="active-folder-img" src="" alt="" class="w-20 h-16 object-cover rounded-xl border border-slate-700 bg-slate-800" />
+          <div id="active-folder-badge" class="w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-lg text-white bg-teal-700 border border-white/15">LV</div>
           <div>
-            <span class="text-xs text-amber-400">الفولدر الحالي</span>
-            <h2 id="active-folder-title" class="text-2xl font-bold text-white mt-0.5">لافيستا</h2>
+            <span class="text-xs text-amber-400">الفولدر النشط الآن</span>
+            <h2 id="active-folder-name" class="text-2xl font-bold text-white">لافيستا</h2>
             <div class="flex flex-wrap items-center gap-2 mt-2">
               <label class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 cursor-pointer">
-                تغيير صورة الفولدر
-                <input type="file" id="folder-img-input" accept="image/*" class="hidden" />
-              </label>
-              <button onclick="removeFolderImage()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2.5 py-1.5 rounded-lg border border-slate-700">
-                إزالة الصورة
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="flex gap-4 text-sm">
-          <div class="bg-slate-800 px-4 py-2 rounded-xl">الوحدات: <span id="f-units-count" class="font-bold text-emerald-400">0</span></div>
-          <div class="bg-slate-800 px-4 py-2 rounded-xl">توزيعة الفنيين: <span id="f-staff-count" class="font-bold text-sky-400">0</span></div>
-        </div>
-      </div>
-
-      <!-- منطقة إسقاط الملفات داخل الفولدر -->
-      <div id="drop-zone" class="border-2 border-dashed border-amber-500/50 bg-amber-950/15 hover:bg-amber-950/25 transition rounded-2xl p-6 text-center space-y-2">
-        <p class="text-sm font-semibold text-amber-300">اسحب وأسقط ملفاتك هنا داخل فولدر <span id="drop-folder-name">لافيستا</span></p>
-        <p class="text-xs text-slate-400">يدعم ملفات Excel (.xlsx, .xls) أو CSV للوحدات (cabin,code,neigh,status) أو توزيعة الفنيين (name,role,zone,notes) أو JSON</p>
-        <div class="flex flex-wrap justify-center gap-2 pt-2">
-          <label class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-2 rounded-lg cursor-pointer">
-            رفع إكسل / CSV وحدات للفولدر
-            <input type="file" id="units-csv-input" accept=".xlsx
+                رفع / تغيير صورة المشروع
+                <input type="file" id="project-photo
