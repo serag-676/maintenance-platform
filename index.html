@@ -73,4 +73,513 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+    .active-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-block;
+      font-family: inherit;
+    }
+    .btn-green { background: #059669; border-color: #10b981; color: #fff; }
+    .btn-blue { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn-amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+    .btn-red { background: #450a0a; border-color: #991b1b; color: #fecaca; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .stat-box { background: #1e293b; padding: 8px 14px; border-radius: 10px; font-size: 13px; }
+    .drop-box {
+      border: 2px dashed rgba(251, 191, 36, 0.55);
+      background: rgba(120, 53, 15, 0.12);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .drop-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card-box { background: #131c2e; border: 1px solid #243247; border-radius: 12px; padding: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0; }
+    input, select {
+      background: #080d18;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      width: 100%;
+    }
+    .full-btn { width: 100%; padding: 10px; font-weight: bold; }
+    .data-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .data-grid { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid #1e293b; text-align: right; }
+    th { background: #1e293b; color: #e2e8f0; }
+    .staff-item { background: #080d18; border: 1px solid #243247; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .muted { color: #94a3b8; font-size: 12px; }
+    .hidden-input { display: none; }
+    #photo-preview { max-height: 64px; border-radius: 8px; border: 1px solid #334155; display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>منصة فولدرات المشاريع</h1>
+      <p>6 فولدرات: لافيستا، سيليا، R3، المنصورة، بيتر هووم، حي المال والأعمال</p>
+    </div>
+    <div class="stats">
+      <button type="button" class="btn" id="export-btn">تصدير الفولدر JSON</button>
+      <button type="button" class="btn btn-red" id="reset-btn">إعادة ضبط</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="panel">
+      <div class="panel-title">فولدرات المشاريع (6 فولدرات)</div>
+      <div class="folders-row" id="folders-row"></div>
+    </div>
+
+    <div class="panel">
+      <div class="header-box">
+        <div class="active-left">
+          <div class="badge" id="active-badge">LV</div>
+          <div>
+            <div class="muted">الفولدر النشط الآن</div>
+            <h2 id="active-title" style="margin: 2px 0 8px;">لافيستا</h2>
+            <label class="btn btn-amber">
+              رفع / تغيير صورة المشروع
+              <input type="file" accept="image/*" id="photo-input" class="hidden-input" />
+            </label>
+            <button type="button" class="btn" id="clear-photo-btn">إزالة الصورة</button>
+          </div>
+          <img id="photo-preview" alt="صورة المشروع" />
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">الوحدات: <strong id="units-count" style="color:#34d399">0</strong></div>
+          <div class="stat-box">توزيعة الفنيين: <strong id="staff-count" style="color:#38bdf8">0</strong></div>
+        </div>
+      </div>
+
+      <div class="drop-box" id="drop-box">
+        <div style="font-weight:bold; color:#fcd34d;">اسحب وأسقط ملفاتك هنا داخل فولدر <span id="drop-folder">لافيستا</span></div>
+        <div class="muted" style="margin-top:4px;">يدعم Excel (.xlsx, .xls) و CSV و JSON للوحدات أو توزيعة الفنيين</div>
+        <div class="drop-actions">
+          <label class="btn btn-green">
+            رفع إكسل / CSV وحدات
+            <input type="file" accept=".xlsx,.xls,.csv" id="units-input" class="hidden-input" />
+          </label>
+          <label class="btn btn-blue">
+            رفع توزيعة الفنيين (Excel / CSV / JSON)
+            <input type="file" accept=".xlsx,.xls,.csv,.json" id="staff-input" class="hidden-input" />
+          </label>
+          <label class="btn">
+            استيراد JSON كامل
+            <input type="file" accept=".json" id="json-input" class="hidden-input" />
+          </label>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <form class="card-box" id="unit-form">
+          <div style="font-weight:bold; color:#6ee7b7;">إضافة وحدة داخل الفولدر</div>
+          <div class="form-grid">
+            <input type="text" id="u-cabin" placeholder="الكابينة / النطاق" required />
+            <input type="text" id="u-code" placeholder="رقم الوحدة" required />
+            <input type="text" id="u-neigh" placeholder="المجاورة / القطاع" required />
+            <select id="u-status">
+              <option value="سليم 100%">سليم 100%</option>
+              <option value="عطل مدني فقط">عطل مدني فقط</option>
+              <option value="عطل كهربي فقط">عطل كهربي فقط</option>
+              <option value="عطل كهربي ومدني">عطل كهربي ومدني</option>
+              <option value="وحدة مغلقة">وحدة مغلقة</option>
+              <option value="عميل (عطل مدني)">عميل (عطل مدني)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-green full-btn">حفظ الوحدة</button>
+        </form>
+
+        <form class="card-box" id="staff-form">
+          <div style="font-weight:bold; color:#7dd3fc;">إضافة فني في توزيعة الفنيين</div>
+          <div class="form-grid">
+            <input type="text" id="s-name" placeholder="اسم الفني" required />
+            <input type="text" id="s-role" placeholder="التخصص / الدور" required />
+            <input type="text" id="s-zone" placeholder="التوزيعة / النطاق" required />
+            <input type="text" id="s-notes" placeholder="ملاحظات (اختياري)" />
+          </div>
+          <button type="submit" class="btn btn-blue full-btn">إضافة إلى التوزيعة</button>
+        </form>
+      </div>
+
+      <div class="data-grid">
+        <div class="card-box">
+          <div style="font-weight:bold; margin-bottom:10px;">وحدات الفولدر</div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>الكابينة</th>
+                  <th>رقم الوحدة</th>
+                  <th>المجاورة</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="units-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-weight:bold; color:#7dd3fc;">توزيعة الفنيين</span>
+            <span class="muted" id="staff-file-label">جاهز</span>
+          </div>
+          <div id="staff-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PROJECTS = [
+        { name: "لافيستا", badge: "LV", color: "#0f766e" },
+        { name: "سيليا", badge: "CL", color: "#1d4ed8" },
+        { name: "R3", badge: "R3", color: "#6d28d9" },
+        { name: "المنصورة", badge: "MN", color: "#b45309" },
+        { name: "بيتر هووم", badge: "PH", color: "#0369a1" },
+        { name: "حي المال والأعمال", badge: "CBD", color: "#047857" }
+      ];
+
+      const KEY = "maintenance_folders_v6";
+      let activeIndex = 0;
+
+      function emptyState() {
+        const obj = {};
+        PROJECTS.forEach(p => {
+          obj[p.name] = { units: [], staff: [], staffFile: "", photo: "" };
+        });
+        return obj;
+      }
+
+      let state;
+      try {
+        state = JSON.parse(localStorage.getItem(KEY) || "null") || emptyState();
+      } catch (err) {
+        state = emptyState();
+      }
+
+      PROJECTS.forEach(p => {
+        if (!state[p.name]) {
+          state[p.name] = { units: [], staff: [], staffFile: "", photo: "" };
+        }
+      });
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      function currentProject() {
+        return PROJECTS[activeIndex] || PROJECTS[0];
+      }
+
+      function currentData() {
+        return state[currentProject().name];
+      }
+
+      function renderFolders() {
+        const row = document.getElementById("folders-row");
+        row.innerHTML = "";
+        PROJECTS.forEach((p, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "folder-btn" + (idx === activeIndex ? " active" : "");
+
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.style.background = p.color;
+          badge.textContent = p.badge;
+
+          const info = document.createElement("div");
+          const title = document.createElement("div");
+          title.style.fontWeight = "bold";
+          title.style.fontSize = "13px";
+          title.textContent = p.name;
+
+          const count = document.createElement("div");
+          count.className = "muted";
+          const total = (state[p.name].units.length || 0) + (state[p.name].staff.length || 0);
+          count.textContent = total + " عنصر";
+
+          info.appendChild(title);
+          info.appendChild(count);
+          btn.appendChild(badge);
+          btn.appendChild(info);
+
+          btn.addEventListener("click", function () {
+            activeIndex = idx;
+            renderFolders();
+            renderWorkspace();
+          });
+
+          row.appendChild(btn);
+        });
+      }
+
+      function renderWorkspace() {
+        const proj = currentProject();
+        const data = currentData();
+
+        const badge = document.getElementById("active-badge");
+        badge.textContent = proj.badge;
+        badge.style.background = proj.color;
+
+        document.getElementById("active-title").textContent = proj.name;
+        document.getElementById("drop-folder").textContent = proj.name;
+        document.getElementById("units-count").textContent = data.units.length;
+        document.getElementById("staff-count").textContent = data.staff.length;
+        document.getElementById("staff-file-label").textContent = data.staffFile || "توزيعة الفنيين";
+
+        const img = document.getElementById("photo-preview");
+        if (data.photo) {
+          img.src = data.photo;
+          img.style.display = "block";
+        } else {
+          img.removeAttribute("src");
+          img.style.display = "none";
+        }
+
+        const tbody = document.getElementById("units-tbody");
+        tbody.innerHTML = "";
+        if (!data.units.length) {
+          tbody.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center; padding:16px;">لا توجد وحدات داخل فولدر ${proj.name} بعد</td></tr>`;
+        } else {
+          data.units.forEach(u => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${u.cabin}</td><td><strong>${u.code}</strong></td><td>${u.neigh}</td><td>${u.status}</td>`;
+            tbody.appendChild(tr);
+          });
+        }
+
+        const staffList = document.getElementById("staff-list");
+        staffList.innerHTML = "";
+        if (!data.staff.length) {
+          staffList.innerHTML = `<div class="muted" style="text-align:center; padding:16px;">لا يوجد فنيون في توزيعة ${proj.name} بعد</div>`;
+        } else {
+          data.staff.forEach(s => {
+            const div = document.createElement("div");
+            div.className = "staff-item";
+            div.innerHTML = `<div style="font-weight:bold;">${s.name}</div><div class="muted">${s.role} — ${s.zone}</div>${s.notes ? `<div style="color:#fcd34d; font-size:12px; margin-top:4px;">${s.notes}</div>` : ""}`;
+            staffList.appendChild(div);
+          });
+        }
+      }
+
+      function parseCSV(text) {
+        return text
+          .replace(/^\uFEFF/, "")
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .filter(Boolean)
+          .map(line => line.split(",").map(c => c.trim().replace(/^"|"$/g, "")));
+      }
+
+      function applyRows(rows, fileName, mode) {
+        if (!rows || !rows.length) return;
+        const proj = currentProject();
+        const data = currentData();
+        const first = (rows[0][0] || "").toString().trim().toLowerCase();
+        const hasHeader = ["cabin", "name", "project", "الاسم", "اسم الفني", "كود", "الكابينة"].includes(first);
+        const headers = hasHeader ? rows[0].map(h => (h || "").toString().trim().toLowerCase()) : null;
+        const body = hasHeader ? rows.slice(1) : rows;
+        const lower = (fileName || "").toLowerCase();
+
+        const isStaff =
+          mode === "staff" ||
+          lower.includes("توزيعة") ||
+          lower.includes("فني") ||
+          lower.includes("staff") ||
+          ["name", "الاسم", "اسم الفني"].includes(first) ||
+          (mode !== "units" && rows[0].length === 3);
+
+        body.forEach(cols => {
+          const clean = cols.map(c => (c === undefined || c === null ? "" : c.toString().trim()));
+          if (!clean.some(Boolean)) return;
+          const map = {};
+          if (headers) headers.forEach((h, i) => { if (h) map[h] = clean[i] || ""; });
+
+          if (isStaff) {
+            data.staff.unshift({
+              name: map["name"] || map["الاسم"] || map["اسم الفني"] || clean[0] || "-",
+              role: map["role"] || map["التخصص"] || map["الدور"] || clean[1] || "فني",
+              zone: map["zone"] || map["التوزيعة"] || map["النطاق"] || clean[2] || proj.name,
+              notes: map["notes"] || map["ملاحظات"] || clean[3] || ""
+            });
+          } else {
+            data.units.unshift({
+              cabin: map["cabin"] || map["الكابينة"] || map["كود الكابينة"] || clean[0] || "-",
+              code: map["code"] || map["رقم الوحدة"] || map["الوحدة"] || clean[1] || "-",
+              neigh: map["neigh"] || map["المجاورة"] || map["القطاع"] || clean[2] || proj.name,
+              status: map["status"] || map["الحالة"] || clean[3] || "سليم 100%"
+            });
+          }
+        });
+
+        if (isStaff && fileName) data.staffFile = fileName;
+        save();
+        renderFolders();
+        renderWorkspace();
+      }
+
+      function handleFile(file, mode) {
+        if (!file) return;
+        const lower = file.name.toLowerCase();
+        const data = currentData();
+
+        if ((lower.endsWith(".xlsx") || lower.endsWith(".xls")) && window.XLSX) {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const arr = new Uint8Array(ev.target.result);
+            const wb = XLSX.read(arr, { type: "array" });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+            applyRows(rows, file.name, mode || "auto");
+          };
+          reader.readAsArrayBuffer(file);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const text = ev.target.result;
+          if (lower.endsWith(".json")) {
+            try {
+              const parsed = JSON.parse(text);
+              if (Array.isArray(parsed.units)) data.units.unshift(...parsed.units);
+              if (Array.isArray(parsed.staff)) {
+                data.staff.unshift(...parsed.staff);
+                data.staffFile = file.name;
+              } else if (Array.isArray(parsed)) {
+                if (mode === "staff" || lower.includes("توزيعة") || lower.includes("فني")) {
+                  data.staff.unshift(...parsed);
+                  data.staffFile = file.name;
+                } else {
+                  data.units.unshift(...parsed);
+                }
+              }
+              save();
+              renderFolders();
+              renderWorkspace();
+            } catch (err) {}
+            return;
+          }
+          applyRows(parseCSV(text), file.name, mode || "auto");
+        };
+        reader.readAsText(file, "UTF-8");
+      }
+
+      document.getElementById("photo-input").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          currentData().photo = ev.target.result;
+          save();
+          renderWorkspace();
+        };
+        r.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("clear-photo-btn").addEventListener("click", () => {
+        currentData().photo = "";
+        save();
+        renderWorkspace();
+      });
+
+      const dropBox = document.getElementById("drop-box");
+      dropBox.addEventListener("dragover", e => e.preventDefault());
+      dropBox.addEventListener("drop", e => {
+        e.preventDefault();
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0], "auto");
+        }
+      });
+
+      document.getElementById("units-input").addEventListener("change", e => {
+        handleFile(e.target.files[0], "units");
+        e.target.value = "";
+      });
+      document.getElementById("staff-input").addEventListener("change", e => {
+        handleFile(e.target.files[0], "staff");
+        e.target.value = "";
+      });
+      document.getElementById("json-input").addEventListener("change", e => {
+        handleFile(e.target.files[0], "auto");
+        e.target.value = "";
+      });
+
+      document.getElementById("unit-form").addEventListener("submit", e => {
+        e.preventDefault();
+        currentData().units.unshift({
+          cabin: document.getElementById("u-cabin").value.trim(),
+          code: document.getElementById("u-code").value.trim(),
+          neigh: document.getElementById("u-neigh").value.trim(),
+          status: document.getElementById("u-status").value
+        });
+        save();
+        e.target.reset();
+        renderFolders();
+        renderWorkspace();
+      });
+
+      document.getElementById("staff-form").addEventListener("submit", e => {
+        e.preventDefault();
+        currentData().staff.unshift({
+          name: document.getElementById("s-name").value.trim(),
+          role: document.getElementById("s-role").value.trim(),
+          zone: document.getElementById("s-zone").value.trim(),
+          notes: document.getElementById("s-notes").value.trim()
+        });
+        save();
+        e.target.reset();
+        renderFolders();
+        renderWorkspace();
+      });
+
+      document.getElementById("export-btn").addEventListener("click", () => {
+        const proj = currentProject();
+        const blob = new Blob([JSON.stringify({ project: proj.name, ...currentData() }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = proj.name + "-data.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        state = emptyState();
+        save();
+        renderFolders();
+        renderWorkspace();
+      });
+
+      renderFolders();
+      renderWorkspace();
+    })();
+  </script>
+</body>
+</html>
