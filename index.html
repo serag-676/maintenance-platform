@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة فولدرات المشاريع</title>
+  <title>منصة فولدرات المشاريع والفولدرات الفرعية</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -69,6 +69,41 @@
       color: #fff;
       flex-shrink: 0;
     }
+    .subfolders-box {
+      background: #080d18;
+      border: 1px solid #243247;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .subfolders-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .subfolders-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sub-btn {
+      background: #131c2e;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sub-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #ffffff;
+      font-weight: bold;
+    }
     .header-box {
       display: flex;
       flex-wrap: wrap;
@@ -117,7 +152,6 @@
       border-radius: 8px;
       font-family: inherit;
       font-size: 13px;
-      width: 100%;
     }
     .full-btn { width: 100%; padding: 10px; font-weight: bold; }
     .data-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
@@ -135,34 +169,45 @@
   <div class="topbar">
     <div>
       <h1>منصة فولدرات المشاريع</h1>
-      <p>6 فولدرات: لافيستا، سيليا، R3، المنصورة، بيتر هووم، حي المال والأعمال</p>
+      <p>6 مشاريع رئيسية + فولدرات فرعية متعددة قابلة للتسمية داخل كل مشروع</p>
     </div>
     <div class="stats">
-      <button type="button" class="btn" id="export-btn">تصدير الفولدر JSON</button>
+      <button type="button" class="btn" id="export-btn">تصدير الفولدر الفرعي JSON</button>
       <button type="button" class="btn btn-red" id="reset-btn">إعادة ضبط</button>
     </div>
   </div>
 
   <div class="container">
     <div class="panel">
-      <div class="panel-title">فولدرات المشاريع (6 فولدرات)</div>
+      <div class="panel-title">فولدرات المشاريع الرئيسية (6 فولدرات)</div>
       <div class="folders-row" id="folders-row"></div>
     </div>
 
     <div class="panel">
+      <div class="subfolders-box">
+        <div class="panel-title" style="color:#7dd3fc;">الفولدرات الفرعية داخل <span id="sub-parent-name">لافيستا</span></div>
+        <div class="subfolders-toolbar">
+          <input type="text" id="new-sub-name" placeholder="اكتب اسم الفولدر الفرعي (مثال: مجاورة 1)" style="flex:1; min-width:220px;" />
+          <button type="button" class="btn btn-green" id="add-sub-btn">+ إضافة فولدر فرعي</button>
+          <button type="button" class="btn btn-amber" id="rename-sub-btn">إعادة تسمية</button>
+          <button type="button" class="btn btn-red" id="delete-sub-btn">حذف الفولدر الفرعي</button>
+        </div>
+        <div class="subfolders-list" id="subfolders-list"></div>
+      </div>
+
       <div class="header-box">
         <div class="active-left">
           <div class="badge" id="active-badge">LV</div>
           <div>
-            <div class="muted">الفولدر النشط الآن</div>
-            <h2 id="active-title" style="margin: 2px 0 8px;">لافيستا</h2>
+            <div class="muted">الفولدر الفرعي النشط الآن</div>
+            <h2 id="active-title" style="margin: 2px 0 8px;">لافيستا — الرئيسي</h2>
             <label class="btn btn-amber">
-              رفع / تغيير صورة المشروع
+              رفع / تغيير صورة
               <input type="file" accept="image/*" id="photo-input" class="hidden-input" />
             </label>
             <button type="button" class="btn" id="clear-photo-btn">إزالة الصورة</button>
           </div>
-          <img id="photo-preview" alt="صورة المشروع" />
+          <img id="photo-preview" alt="صورة الفولدر" />
         </div>
 
         <div class="stats">
@@ -172,7 +217,7 @@
       </div>
 
       <div class="drop-box" id="drop-box">
-        <div style="font-weight:bold; color:#fcd34d;">اسحب وأسقط ملفاتك هنا داخل فولدر <span id="drop-folder">لافيستا</span></div>
+        <div style="font-weight:bold; color:#fcd34d;">اسحب وأسقط ملفاتك هنا داخل <span id="drop-folder">لافيستا — الرئيسي</span></div>
         <div class="muted" style="margin-top:4px;">يدعم Excel (.xlsx, .xls) و CSV و JSON للوحدات أو توزيعة الفنيين</div>
         <div class="drop-actions">
           <label class="btn btn-green">
@@ -192,7 +237,7 @@
 
       <div class="two-col">
         <form class="card-box" id="unit-form">
-          <div style="font-weight:bold; color:#6ee7b7;">إضافة وحدة داخل الفولدر</div>
+          <div style="font-weight:bold; color:#6ee7b7;">إضافة وحدة داخل الفولدر الفرعي</div>
           <div class="form-grid">
             <input type="text" id="u-cabin" placeholder="الكابينة / النطاق" required />
             <input type="text" id="u-code" placeholder="رقم الوحدة" required />
@@ -223,7 +268,7 @@
 
       <div class="data-grid">
         <div class="card-box">
-          <div style="font-weight:bold; margin-bottom:10px;">وحدات الفولدر</div>
+          <div style="font-weight:bold; margin-bottom:10px;">وحدات الفولدر الفرعي</div>
           <div style="overflow-x:auto;">
             <table>
               <thead>
@@ -261,13 +306,18 @@
         { name: "حي المال والأعمال", badge: "CBD", color: "#047857" }
       ];
 
-      const KEY = "maintenance_folders_v6";
-      let activeIndex = 0;
+      const KEY = "maintenance_subfolders_v7";
+      let activeProjIndex = 0;
+      let activeSubIndex = 0;
+
+      function makeSub(title) {
+        return { title: title, units: [], staff: [], staffFile: "", photo: "" };
+      }
 
       function emptyState() {
         const obj = {};
         PROJECTS.forEach(p => {
-          obj[p.name] = { units: [], staff: [], staffFile: "", photo: "" };
+          obj[p.name] = { subfolders: [makeSub("الرئيسي")] };
         });
         return obj;
       }
@@ -280,8 +330,8 @@
       }
 
       PROJECTS.forEach(p => {
-        if (!state[p.name]) {
-          state[p.name] = { units: [], staff: [], staffFile: "", photo: "" };
+        if (!state[p.name] || !Array.isArray(state[p.name].subfolders) || !state[p.name].subfolders.length) {
+          state[p.name] = { subfolders: [makeSub("الرئيسي")] };
         }
       });
 
@@ -292,11 +342,22 @@
       }
 
       function currentProject() {
-        return PROJECTS[activeIndex] || PROJECTS[0];
+        return PROJECTS[activeProjIndex] || PROJECTS[0];
       }
 
-      function currentData() {
-        return state[currentProject().name];
+      function projectSubs() {
+        return state[currentProject().name].subfolders;
+      }
+
+      function currentSub() {
+        const subs = projectSubs();
+        if (activeSubIndex >= subs.length) activeSubIndex = 0;
+        return subs[activeSubIndex] || subs[0];
+      }
+
+      function projectTotalCount(projName) {
+        const subs = (state[projName] && state[projName].subfolders) || [];
+        return subs.reduce((acc, s) => acc + (s.units ? s.units.length : 0) + (s.staff ? s.staff.length : 0), 0);
       }
 
       function renderFolders() {
@@ -305,7 +366,7 @@
         PROJECTS.forEach((p, idx) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "folder-btn" + (idx === activeIndex ? " active" : "");
+          btn.className = "folder-btn" + (idx === activeProjIndex ? " active" : "");
 
           const badge = document.createElement("span");
           badge.className = "badge";
@@ -320,8 +381,8 @@
 
           const count = document.createElement("div");
           count.className = "muted";
-          const total = (state[p.name].units.length || 0) + (state[p.name].staff.length || 0);
-          count.textContent = total + " عنصر";
+          const subsLen = state[p.name].subfolders.length;
+          count.textContent = subsLen + " فولدر فرعي • " + projectTotalCount(p.name) + " عنصر";
 
           info.appendChild(title);
           info.appendChild(count);
@@ -329,32 +390,55 @@
           btn.appendChild(info);
 
           btn.addEventListener("click", function () {
-            activeIndex = idx;
-            renderFolders();
-            renderWorkspace();
+            activeProjIndex = idx;
+            activeSubIndex = 0;
+            renderAll();
           });
 
           row.appendChild(btn);
         });
       }
 
+      function renderSubfolders() {
+        const proj = currentProject();
+        const subs = projectSubs();
+        document.getElementById("sub-parent-name").textContent = proj.name;
+        const list = document.getElementById("subfolders-list");
+        list.innerHTML = "";
+
+        subs.forEach((sub, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sub-btn" + (idx === activeSubIndex ? " active" : "");
+          const total = (sub.units ? sub.units.length : 0) + (sub.staff ? sub.staff.length : 0);
+          btn.textContent = "📁 " + sub.title + " (" + total + ")";
+          btn.addEventListener("click", function () {
+            activeSubIndex = idx;
+            renderSubfolders();
+            renderWorkspace();
+          });
+          list.appendChild(btn);
+        });
+      }
+
       function renderWorkspace() {
         const proj = currentProject();
-        const data = currentData();
+        const sub = currentSub();
 
         const badge = document.getElementById("active-badge");
         badge.textContent = proj.badge;
         badge.style.background = proj.color;
 
-        document.getElementById("active-title").textContent = proj.name;
-        document.getElementById("drop-folder").textContent = proj.name;
-        document.getElementById("units-count").textContent = data.units.length;
-        document.getElementById("staff-count").textContent = data.staff.length;
-        document.getElementById("staff-file-label").textContent = data.staffFile || "توزيعة الفنيين";
+        const fullLabel = proj.name + " — " + sub.title;
+        document.getElementById("active-title").textContent = fullLabel;
+        document.getElementById("drop-folder").textContent = fullLabel;
+        document.getElementById("units-count").textContent = sub.units.length;
+        document.getElementById("staff-count").textContent = sub.staff.length;
+        document.getElementById("staff-file-label").textContent = sub.staffFile || "توزيعة الفنيين";
 
         const img = document.getElementById("photo-preview");
-        if (data.photo) {
-          img.src = data.photo;
+        if (sub.photo) {
+          img.src = sub.photo;
           img.style.display = "block";
         } else {
           img.removeAttribute("src");
@@ -363,10 +447,10 @@
 
         const tbody = document.getElementById("units-tbody");
         tbody.innerHTML = "";
-        if (!data.units.length) {
-          tbody.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center; padding:16px;">لا توجد وحدات داخل فولدر ${proj.name} بعد</td></tr>`;
+        if (!sub.units.length) {
+          tbody.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center; padding:16px;">لا توجد وحدات داخل ${fullLabel} بعد</td></tr>`;
         } else {
-          data.units.forEach(u => {
+          sub.units.forEach(u => {
             const tr = document.createElement("tr");
             tr.innerHTML = `<td>${u.cabin}</td><td><strong>${u.code}</strong></td><td>${u.neigh}</td><td>${u.status}</td>`;
             tbody.appendChild(tr);
@@ -375,10 +459,10 @@
 
         const staffList = document.getElementById("staff-list");
         staffList.innerHTML = "";
-        if (!data.staff.length) {
-          staffList.innerHTML = `<div class="muted" style="text-align:center; padding:16px;">لا يوجد فنيون في توزيعة ${proj.name} بعد</div>`;
+        if (!sub.staff.length) {
+          staffList.innerHTML = `<div class="muted" style="text-align:center; padding:16px;">لا يوجد فنيون في توزيعة ${fullLabel} بعد</div>`;
         } else {
-          data.staff.forEach(s => {
+          sub.staff.forEach(s => {
             const div = document.createElement("div");
             div.className = "staff-item";
             div.innerHTML = `<div style="font-weight:bold;">${s.name}</div><div class="muted">${s.role} — ${s.zone}</div>${s.notes ? `<div style="color:#fcd34d; font-size:12px; margin-top:4px;">${s.notes}</div>` : ""}`;
@@ -386,6 +470,57 @@
           });
         }
       }
+
+      function renderAll() {
+        renderFolders();
+        renderSubfolders();
+        renderWorkspace();
+      }
+
+      document.getElementById("add-sub-btn").addEventListener("click", () => {
+        const input = document.getElementById("new-sub-name");
+        const name = input.value.trim();
+        if (!name) return;
+        const subs = projectSubs();
+        subs.push(makeSub(name));
+        activeSubIndex = subs.length - 1;
+        input.value = "";
+        save();
+        renderAll();
+      });
+
+      document.getElementById("new-sub-name").addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("add-sub-btn").click();
+        }
+      });
+
+      document.getElementById("rename-sub-btn").addEventListener("click", () => {
+        const sub = currentSub();
+        const input = document.getElementById("new-sub-name");
+        const nextName = (input.value.trim() || prompt("اكتب الاسم الجديد للفولدر الفرعي:", sub.title) || "").trim();
+        if (!nextName) return;
+        sub.title = nextName;
+        input.value = "";
+        save();
+        renderAll();
+      });
+
+      document.getElementById("delete-sub-btn").addEventListener("click", () => {
+        const subs = projectSubs();
+        if (subs.length <= 1) {
+          subs[0] = makeSub("الرئيسي");
+          activeSubIndex = 0;
+          save();
+          renderAll();
+          return;
+        }
+        subs.splice(activeSubIndex, 1);
+        activeSubIndex = 0;
+        save();
+        renderAll();
+      });
 
       function parseCSV(text) {
         return text
@@ -399,7 +534,7 @@
       function applyRows(rows, fileName, mode) {
         if (!rows || !rows.length) return;
         const proj = currentProject();
-        const data = currentData();
+        const sub = currentSub();
         const first = (rows[0][0] || "").toString().trim().toLowerCase();
         const hasHeader = ["cabin", "name", "project", "الاسم", "اسم الفني", "كود", "الكابينة"].includes(first);
         const headers = hasHeader ? rows[0].map(h => (h || "").toString().trim().toLowerCase()) : null;
@@ -421,32 +556,31 @@
           if (headers) headers.forEach((h, i) => { if (h) map[h] = clean[i] || ""; });
 
           if (isStaff) {
-            data.staff.unshift({
+            sub.staff.unshift({
               name: map["name"] || map["الاسم"] || map["اسم الفني"] || clean[0] || "-",
               role: map["role"] || map["التخصص"] || map["الدور"] || clean[1] || "فني",
-              zone: map["zone"] || map["التوزيعة"] || map["النطاق"] || clean[2] || proj.name,
+              zone: map["zone"] || map["التوزيعة"] || map["النطاق"] || clean[2] || sub.title,
               notes: map["notes"] || map["ملاحظات"] || clean[3] || ""
             });
           } else {
-            data.units.unshift({
+            sub.units.unshift({
               cabin: map["cabin"] || map["الكابينة"] || map["كود الكابينة"] || clean[0] || "-",
               code: map["code"] || map["رقم الوحدة"] || map["الوحدة"] || clean[1] || "-",
-              neigh: map["neigh"] || map["المجاورة"] || map["القطاع"] || clean[2] || proj.name,
+              neigh: map["neigh"] || map["المجاورة"] || map["القطاع"] || clean[2] || sub.title,
               status: map["status"] || map["الحالة"] || clean[3] || "سليم 100%"
             });
           }
         });
 
-        if (isStaff && fileName) data.staffFile = fileName;
+        if (isStaff && fileName) sub.staffFile = fileName;
         save();
-        renderFolders();
-        renderWorkspace();
+        renderAll();
       }
 
       function handleFile(file, mode) {
         if (!file) return;
         const lower = file.name.toLowerCase();
-        const data = currentData();
+        const sub = currentSub();
 
         if ((lower.endsWith(".xlsx") || lower.endsWith(".xls")) && window.XLSX) {
           const reader = new FileReader();
@@ -467,21 +601,20 @@
           if (lower.endsWith(".json")) {
             try {
               const parsed = JSON.parse(text);
-              if (Array.isArray(parsed.units)) data.units.unshift(...parsed.units);
+              if (Array.isArray(parsed.units)) sub.units.unshift(...parsed.units);
               if (Array.isArray(parsed.staff)) {
-                data.staff.unshift(...parsed.staff);
-                data.staffFile = file.name;
+                sub.staff.unshift(...parsed.staff);
+                sub.staffFile = file.name;
               } else if (Array.isArray(parsed)) {
                 if (mode === "staff" || lower.includes("توزيعة") || lower.includes("فني")) {
-                  data.staff.unshift(...parsed);
-                  data.staffFile = file.name;
+                  sub.staff.unshift(...parsed);
+                  sub.staffFile = file.name;
                 } else {
-                  data.units.unshift(...parsed);
+                  sub.units.unshift(...parsed);
                 }
               }
               save();
-              renderFolders();
-              renderWorkspace();
+              renderAll();
             } catch (err) {}
             return;
           }
@@ -495,7 +628,7 @@
         if (!file) return;
         const r = new FileReader();
         r.onload = ev => {
-          currentData().photo = ev.target.result;
+          currentSub().photo = ev.target.result;
           save();
           renderWorkspace();
         };
@@ -504,7 +637,7 @@
       });
 
       document.getElementById("clear-photo-btn").addEventListener("click", () => {
-        currentData().photo = "";
+        currentSub().photo = "";
         save();
         renderWorkspace();
       });
@@ -533,7 +666,7 @@
 
       document.getElementById("unit-form").addEventListener("submit", e => {
         e.preventDefault();
-        currentData().units.unshift({
+        currentSub().units.unshift({
           cabin: document.getElementById("u-cabin").value.trim(),
           code: document.getElementById("u-code").value.trim(),
           neigh: document.getElementById("u-neigh").value.trim(),
@@ -541,13 +674,12 @@
         });
         save();
         e.target.reset();
-        renderFolders();
-        renderWorkspace();
+        renderAll();
       });
 
       document.getElementById("staff-form").addEventListener("submit", e => {
         e.preventDefault();
-        currentData().staff.unshift({
+        currentSub().staff.unshift({
           name: document.getElementById("s-name").value.trim(),
           role: document.getElementById("s-role").value.trim(),
           zone: document.getElementById("s-zone").value.trim(),
@@ -555,30 +687,29 @@
         });
         save();
         e.target.reset();
-        renderFolders();
-        renderWorkspace();
+        renderAll();
       });
 
       document.getElementById("export-btn").addEventListener("click", () => {
         const proj = currentProject();
-        const blob = new Blob([JSON.stringify({ project: proj.name, ...currentData() }, null, 2)], { type: "application/json" });
+        const sub = currentSub();
+        const blob = new Blob([JSON.stringify({ project: proj.name, subfolder: sub.title, ...sub }, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = proj.name + "-data.json";
+        a.download = proj.name + "-" + sub.title + "-data.json";
         a.click();
         URL.revokeObjectURL(url);
       });
 
       document.getElementById("reset-btn").addEventListener("click", () => {
         state = emptyState();
+        activeSubIndex = 0;
         save();
-        renderFolders();
-        renderWorkspace();
+        renderAll();
       });
 
-      renderFolders();
-      renderWorkspace();
+      renderAll();
     })();
   </script>
 </body>
