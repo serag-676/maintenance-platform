@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>فولدرات المشاريع — الصيانة والفرق</title>
+  <title>فولدرات المشاريع — الصيانة وتوزيعة الفنيين</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: Tahoma, Arial, sans-serif; }
@@ -13,7 +13,7 @@
   <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-xl font-bold text-white">فولدرات المشاريع</h1>
-      <p class="text-xs text-slate-400">اختر فولدر المشروع واسقط ملفاتك أو أضف بياناتك بداخله</p>
+      <p class="text-xs text-slate-400">اختر فولدر المشروع واسقط ملفاتك أو أضف بياناتك وتوزيعة الفنيين وصور الكمباوند بداخله</p>
     </div>
     <div class="flex gap-2">
       <button onclick="exportFolderJSON()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700">تصدير الفولدر JSON</button>
@@ -22,37 +22,49 @@
   </header>
 
   <main class="max-w-7xl mx-auto p-6 space-y-6">
-    <!-- فولدرات المشاريع -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" id="folders-grid"></section>
+    <!-- فولدرات المشاريع مع الصور -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="folders-grid"></section>
 
     <!-- محتوى الفولدر النشط -->
     <section id="folder-workspace" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-        <div>
-          <span class="text-xs text-amber-400">الفولدر الحالي</span>
-          <h2 id="active-folder-title" class="text-2xl font-bold text-white mt-0.5">لافيستا</h2>
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-4">
+          <img id="active-folder-img" src="" alt="" class="w-20 h-16 object-cover rounded-xl border border-slate-700 bg-slate-800" />
+          <div>
+            <span class="text-xs text-amber-400">الفولدر الحالي</span>
+            <h2 id="active-folder-title" class="text-2xl font-bold text-white mt-0.5">لافيستا</h2>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <label class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 cursor-pointer">
+                تغيير صورة الفولدر
+                <input type="file" id="folder-img-input" accept="image/*" class="hidden" />
+              </label>
+              <button onclick="removeFolderImage()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2.5 py-1.5 rounded-lg border border-slate-700">
+                إزالة الصورة
+              </button>
+            </div>
+          </div>
         </div>
         <div class="flex gap-4 text-sm">
           <div class="bg-slate-800 px-4 py-2 rounded-xl">الوحدات: <span id="f-units-count" class="font-bold text-emerald-400">0</span></div>
-          <div class="bg-slate-800 px-4 py-2 rounded-xl">الفنيون والأفراد: <span id="f-staff-count" class="font-bold text-sky-400">0</span></div>
+          <div class="bg-slate-800 px-4 py-2 rounded-xl">توزيعة الفنيين: <span id="f-staff-count" class="font-bold text-sky-400">0</span></div>
         </div>
       </div>
 
       <!-- منطقة إسقاط الملفات داخل الفولدر -->
       <div id="drop-zone" class="border-2 border-dashed border-amber-500/50 bg-amber-950/15 hover:bg-amber-950/25 transition rounded-2xl p-6 text-center space-y-2">
         <p class="text-sm font-semibold text-amber-300">اسحب وأسقط ملفاتك هنا داخل فولدر <span id="drop-folder-name">لافيستا</span></p>
-        <p class="text-xs text-slate-400">يدعم ملفات الوحدات CSV (cabin,code,neigh,status) أو الفنيين CSV (name,role,zone) أو نسخة JSON</p>
+        <p class="text-xs text-slate-400">يدعم ملفات الوحدات CSV (cabin,code,neigh,status) أو ملف توزيعة الفنيين - بيانات الفنيين CSV (name,role,zone,notes) أو JSON</p>
         <div class="flex flex-wrap justify-center gap-2 pt-2">
           <label class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-2 rounded-lg cursor-pointer">
             رفع CSV وحدات للفولدر
             <input type="file" id="units-csv-input" accept=".csv" class="hidden" />
           </label>
           <label class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-4 py-2 rounded-lg cursor-pointer">
-            رفع CSV فنيين للفولدر
-            <input type="file" id="staff-csv-input" accept=".csv" class="hidden" />
+            رفع توزيعة الفنيين - بيانات الفنيين
+            <input type="file" id="staff-csv-input" accept=".csv,.json" class="hidden" />
           </label>
           <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-4 py-2 rounded-lg border border-slate-700 cursor-pointer">
-            استيراد JSON
+            استيراد JSON كامل
             <input type="file" id="json-input" accept=".json" class="hidden" />
           </label>
         </div>
@@ -79,13 +91,14 @@
         </form>
 
         <form id="staff-form" class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4 space-y-3">
-          <h3 class="text-sm font-semibold text-sky-300">إضافة فني أو فرد داخل الفولدر</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-            <input id="s-name" type="text" placeholder="الاسم" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2" required />
+          <h3 class="text-sm font-semibold text-sky-300">إضافة فني في توزيعة الفنيين - بيانات الفنيين</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <input id="s-name" type="text" placeholder="اسم الفني" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2" required />
             <input id="s-role" type="text" placeholder="التخصص / الدور" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2" required />
-            <input id="s-zone" type="text" placeholder="النطاق / الوردية" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2" required />
+            <input id="s-zone" type="text" placeholder="التوزيعة / النطاق / الوردية" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2" required />
+            <input id="s-notes" type="text" placeholder="ملاحظات / بيانات إضافية (اختياري)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2" />
           </div>
-          <button type="submit" class="w-full bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold py-2 rounded-lg">إضافة لفريق الفولدر</button>
+          <button type="submit" class="w-full bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold py-2 rounded-lg">إضافة إلى توزيعة الفنيين</button>
         </form>
       </div>
 
@@ -109,7 +122,10 @@
         </div>
 
         <div class="bg-slate-800/40 border border-slate-800 rounded-xl p-4 space-y-3">
-          <h3 class="text-sm font-semibold text-slate-200">فنيو وأفراد الفولدر</h3>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-sky-300">توزيعة الفنيين - بيانات الفنيين</h3>
+            <span id="staff-source-badge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">جاهز</span>
+          </div>
           <div id="folder-staff-list" class="space-y-2 text-sm"></div>
         </div>
       </div>
@@ -118,18 +134,50 @@
 
   <script>
     const FOLDERS = ["لافيستا", "سيليا", "R3", "المنصورة", "بيتر هووم", "حي المال والأعمال"];
-    const STORAGE_KEY = "project_folders_platform_v1";
+    const STORAGE_KEY = "project_folders_platform_v3";
+
+    function makeThumb(label, color1, color2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${color1}"/>
+            <stop offset="100%" stop-color="${color2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="220" rx="18" fill="url(#g)"/>
+        <text x="200" y="118" text-anchor="middle" fill="#ffffff" font-family="Tahoma, Arial, sans-serif" font-size="30" font-weight="bold">${label}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_IMAGES = {
+      "لافيستا": makeThumb("لافيستا", "#0f766e", "#1e293b"),
+      "سيليا": makeThumb("سيليا", "#1d4ed8", "#1e293b"),
+      "R3": makeThumb("R3", "#7c3aed", "#1e293b"),
+      "المنصورة": makeThumb("المنصورة", "#b45309", "#1e293b"),
+      "بيتر هووم": makeThumb("بيتر هووم", "#0369a1", "#1e293b"),
+      "حي المال والأعمال": makeThumb("حي المال والأعمال", "#047857", "#1e293b")
+    };
 
     function createEmptyFolders() {
       const obj = {};
       FOLDERS.forEach(f => {
-        obj[f] = { units: [], staff: [] };
+        obj[f] = { units: [], staff: [], staffFileName: "", image: DEFAULT_IMAGES[f] || "" };
       });
       return obj;
     }
 
     let activeFolder = "لافيستا";
     let foldersData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || createEmptyFolders();
+
+    FOLDERS.forEach(f => {
+      if (!foldersData[f]) {
+        foldersData[f] = { units: [], staff: [], staffFileName: "", image: DEFAULT_IMAGES[f] || "" };
+      } else {
+        if (foldersData[f].image === undefined) foldersData[f].image = DEFAULT_IMAGES[f] || "";
+        if (foldersData[f].staffFileName === undefined) foldersData[f].staffFileName = "";
+      }
+    });
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(foldersData));
@@ -139,16 +187,20 @@
       const grid = document.getElementById("folders-grid");
       grid.innerHTML = FOLDERS.map(name => {
         const isActive = activeFolder === name;
-        const count = (foldersData[name]?.units.length || 0) + (foldersData[name]?.staff.length || 0);
+        const folderObj = foldersData[name];
+        const count = (folderObj?.units.length || 0) + (folderObj?.staff.length || 0);
+        const imgSrc = folderObj?.image || DEFAULT_IMAGES[name];
         return `
-          <button onclick="openFolder('${name}')" class="text-right rounded-2xl p-4 border transition ${
+          <button onclick="openFolder('${name}')" class="text-right rounded-2xl overflow-hidden border transition ${
             isActive
               ? "bg-amber-500/15 border-amber-400 text-white"
               : "bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-300"
           }">
-            <div class="text-2xl">📁</div>
-            <div class="font-bold text-sm mt-2">${name}</div>
-            <div class="text-xs text-slate-400 mt-1">${count} عنصر</div>
+            <img src="${imgSrc}" alt="${name}" class="w-full h-24 object-cover bg-slate-800" />
+            <div class="p-3.5">
+              <div class="font-bold text-sm">${name}</div>
+              <div class="text-xs text-slate-400 mt-1">${count} عنصر</div>
+            </div>
           </button>
         `;
       }).join("");
@@ -156,6 +208,27 @@
 
     function openFolder(name) {
       activeFolder = name;
+      renderFoldersGrid();
+      renderWorkspace();
+    }
+
+    document.getElementById("folder-img-input").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        foldersData[activeFolder].image = ev.target.result;
+        saveData();
+        renderFoldersGrid();
+        renderWorkspace();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    function removeFolderImage() {
+      foldersData[activeFolder].image = DEFAULT_IMAGES[activeFolder] || "";
+      saveData();
       renderFoldersGrid();
       renderWorkspace();
     }
@@ -169,18 +242,73 @@
         .map(line => line.split(",").map(c => c.trim().replace(/^"|"$/g, "")));
     }
 
+    function importStaffFromText(content, fileName, forceStaff) {
+      const current = foldersData[activeFolder];
+      if (fileName && fileName.toLowerCase().endsWith(".json")) {
+        try {
+          const parsed = JSON.parse(content);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.staff) ? parsed.staff : []);
+          list.forEach(item => {
+            if (!item) return;
+            current.staff.unshift({
+              name: item.name || item["الاسم"] || item["اسم الفني"] || "-",
+              role: item.role || item["التخصص"] || item["الدور"] || "فني",
+              zone: item.zone || item["التوزيعة"] || item["النطاق"] || activeFolder,
+              notes: item.notes || item["ملاحظات"] || ""
+            });
+          });
+          current.staffFileName = fileName;
+          saveData();
+          renderFoldersGrid();
+          renderWorkspace();
+        } catch (_) {}
+        return;
+      }
+
+      const rows = parseCSV(content);
+      if (!rows.length) return;
+      const firstCell = (rows[0][0] || "").toLowerCase();
+      const hasHeader = ["name", "cabin", "project", "الاسم", "اسم الفني", "كود"].includes(firstCell);
+      const start = hasHeader ? 1 : 0;
+
+      for (let i = start; i < rows.length; i++) {
+        const cols = rows[i];
+        if (!cols.length || !cols[0]) continue;
+        if (forceStaff || rows[0].length <= 4) {
+          current.staff.unshift({
+            name: cols[0],
+            role: cols[1] || "فني",
+            zone: cols[2] || activeFolder,
+            notes: cols[3] || ""
+          });
+        }
+      }
+      if (fileName) current.staffFileName = fileName;
+      saveData();
+      renderFoldersGrid();
+      renderWorkspace();
+    }
+
     function handleFileImport(file) {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         const content = ev.target.result;
         const current = foldersData[activeFolder];
+        const lowerName = file.name.toLowerCase();
+        const looksLikeStaffFile = lowerName.includes("توزيعة") || lowerName.includes("فني") || lowerName.includes("staff");
 
-        if (file.name.toLowerCase().endsWith(".json")) {
+        if (lowerName.endsWith(".json")) {
           try {
             const parsed = JSON.parse(content);
             if (Array.isArray(parsed.units)) current.units.unshift(...parsed.units);
-            if (Array.isArray(parsed.staff)) current.staff.unshift(...parsed.staff);
+            if (Array.isArray(parsed.staff)) {
+              current.staff.unshift(...parsed.staff);
+              current.staffFileName = file.name;
+            } else if (Array.isArray(parsed)) {
+              current.staff.unshift(...parsed);
+              current.staffFileName = file.name;
+            }
             saveData();
             renderFoldersGrid();
             renderWorkspace();
@@ -191,8 +319,8 @@
         const rows = parseCSV(content);
         if (!rows.length) return;
         const firstCell = (rows[0][0] || "").toLowerCase();
-        const isStaff = firstCell === "name" || rows[0].length === 3;
-        const hasHeader = ["cabin", "name", "project"].includes(firstCell);
+        const isStaff = looksLikeStaffFile || ["name", "الاسم", "اسم الفني"].includes(firstCell) || rows[0].length === 3;
+        const hasHeader = ["cabin", "name", "project", "الاسم", "اسم الفني", "كود"].includes(firstCell);
         const start = hasHeader ? 1 : 0;
 
         for (let i = start; i < rows.length; i++) {
@@ -202,7 +330,8 @@
             current.staff.unshift({
               name: cols[0],
               role: cols[1] || "فني",
-              zone: cols[2] || activeFolder
+              zone: cols[2] || activeFolder,
+              notes: cols[3] || ""
             });
           } else {
             current.units.unshift({
@@ -213,6 +342,7 @@
             });
           }
         }
+        if (isStaff) current.staffFileName = file.name;
         saveData();
         renderFoldersGrid();
         renderWorkspace();
@@ -223,9 +353,11 @@
     function renderWorkspace() {
       const current = foldersData[activeFolder];
       document.getElementById("active-folder-title").textContent = activeFolder;
+      document.getElementById("active-folder-img").src = current.image || DEFAULT_IMAGES[activeFolder];
       document.getElementById("drop-folder-name").textContent = activeFolder;
       document.getElementById("f-units-count").textContent = current.units.length;
       document.getElementById("f-staff-count").textContent = current.staff.length;
+      document.getElementById("staff-source-badge").textContent = current.staffFileName || "توزيعة الفنيين";
 
       document.getElementById("folder-units-tbody").innerHTML = current.units.length
         ? current.units.map(u => `
@@ -243,9 +375,10 @@
             <div class="bg-slate-900 border border-slate-700/70 rounded-lg p-3">
               <div class="font-semibold text-white">${s.name}</div>
               <div class="text-xs text-slate-300 mt-0.5">${s.role} — ${s.zone}</div>
+              ${s.notes ? `<div class="text-xs text-amber-300/90 mt-1">${s.notes}</div>` : ""}
             </div>
           `).join("")
-        : `<div class="p-4 text-center text-slate-500">لا يوجد فنيون أو أفراد داخل فولدر ${activeFolder} بعد</div>`;
+        : `<div class="p-4 text-center text-slate-500">لا يوجد فنيون في توزيعة الفنيين داخل فولدر ${activeFolder} بعد</div>`;
     }
 
     const dropZone = document.getElementById("drop-zone");
@@ -269,7 +402,11 @@
       e.target.value = "";
     });
     document.getElementById("staff-csv-input").addEventListener("change", e => {
-      handleFileImport(e.target.files[0]);
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => importStaffFromText(ev.target.result, file.name, true);
+      reader.readAsText(file, "UTF-8");
       e.target.value = "";
     });
     document.getElementById("json-input").addEventListener("change", e => {
@@ -296,7 +433,8 @@
       foldersData[activeFolder].staff.unshift({
         name: document.getElementById("s-name").value.trim(),
         role: document.getElementById("s-role").value.trim(),
-        zone: document.getElementById("s-zone").value.trim()
+        zone: document.getElementById("s-zone").value.trim(),
+        notes: document.getElementById("s-notes").value.trim()
       });
       saveData();
       e.target.reset();
