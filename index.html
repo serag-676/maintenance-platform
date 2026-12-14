@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة الكبائن — Cabinet Card • Bulk Loader • Cross Connection • Mapping List</title>
+  <title>هايتكنوفل — إدارة الكبائن • Cabinet Card & Mapping List</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -22,7 +22,56 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(251, 191, 36, 0.22));
+      border: 1.5px solid #fde047;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35), 0 0 28px rgba(56, 189, 248, 0.22);
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #facc15, #38bdf8);
+      color: #050811;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
+    }
+    .brand-img {
+      max-height: 36px;
+      max-width: 120px;
+      border-radius: 7px;
+      object-fit: contain;
+      display: none;
+    }
+    .brand-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fef08a;
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 10px;
+      color: #7dd3fc;
+      letter-spacing: 0.4px;
     }
     .topbar h1 { margin: 0; font-size: 19px; }
     .topbar p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
@@ -142,6 +191,7 @@
     .btn-green { background: #059669; border-color: #10b981; color: #fff; }
     .btn-blue { background: #0284c7; border-color: #38bdf8; color: #fff; }
     .btn-purple { background: #6d28d9; border-color: #8b5cf6; color: #fff; }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
     .btn-red { background: #450a0a; border-color: #991b1b; color: #fecaca; }
     .hidden { display: none; }
     .muted { color: #94a3b8; font-size: 12px; }
@@ -194,11 +244,25 @@
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <h1>عرض بيانات الكبائن — Cabinet Card & Mapping List</h1>
-      <p>BULK LOADER • CROSS CONNECTION • MAPPING LIST مع فك الخلايا المدمجة ودعم الشيتات المتعددة</p>
+    <div class="brand-wrap">
+      <div class="brand-logo" title="هايتكنوفل — HIGH TECH NOVEL">
+        <span class="brand-mark" id="brand-mark">HTN</span>
+        <img id="brand-img" class="brand-img" alt="شعار هايتكنوفل" />
+        <div>
+          <div class="brand-name">هايتكنوفل</div>
+          <div class="brand-sub">HIGH TECH NOVEL</div>
+        </div>
+      </div>
+      <div>
+        <h1>منصة إدارة الكبائن والفولدرات الفرعية</h1>
+        <p>BULK LOADER • CROSS CONNECTION • MAPPING LIST مع فك الخلايا المدمجة ودعم الشيتات المتعددة</p>
+      </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <label class="btn btn-amber">
+        تغيير الشعار
+        <input type="file" accept="image/*" id="logo-input" class="hidden" />
+      </label>
       <button type="button" class="btn" id="export-btn">تصدير بيانات الكابينة JSON</button>
       <button type="button" class="btn btn-red" id="reset-btn">إعادة ضبط</button>
     </div>
@@ -295,7 +359,7 @@
       mapping: "MAPPING LIST"
     };
 
-    const KEY = "cabin_mapping_card_v4";
+    const KEY = "cabin_mapping_card_v5";
     let pIdx = 0, sIdx = 0, activeMod = "mapping";
 
     function emptyMod() {
@@ -315,7 +379,7 @@
     }
 
     function initState() {
-      const o = {};
+      const o = { brandLogo: "" };
       PROJECTS.forEach(p => { o[p.name] = { subs: [makeSub("الرئيسي")] }; });
       return o;
     }
@@ -323,6 +387,9 @@
     let state;
     try { state = JSON.parse(localStorage.getItem(KEY) || "null") || initState(); }
     catch { state = initState(); }
+
+    if (!state || typeof state !== "object") state = initState();
+    if (typeof state.brandLogo !== "string") state.brandLogo = "";
 
     PROJECTS.forEach(p => {
       if (!state[p.name]?.subs?.length) state[p.name] = { subs: [makeSub("الرئيسي")] };
@@ -357,4 +424,353 @@
       return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    // فك دمج خلايا الشيت في
+    function renderBrandLogo() {
+      const img = document.getElementById("brand-img");
+      const mark = document.getElementById("brand-mark");
+      if (state.brandLogo) {
+        img.src = state.brandLogo;
+        img.style.display = "inline-block";
+        mark.style.display = "none";
+      } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
+        mark.style.display = "flex";
+      }
+    }
+
+    function unmergeSheetToMatrix(ws) {
+      const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      const merges = Array.isArray(ws["!merges"]) ? ws["!merges"] : [];
+      const maxCols = Math.max(1, ...raw.map(r => r.length), ...merges.map(m => m.e.c + 1));
+      const matrix = Array.from({ length: raw.length }, (_, r) =>
+        Array.from({ length: maxCols }, (_, c) => String(raw[r]?.[c] ?? "").trim())
+      );
+
+      merges.forEach(m => {
+        const val = matrix[m.s.r]?.[m.s.c] ?? "";
+        for (let r = m.s.r; r <= m.e.r; r++) {
+          for (let c = m.s.c; c <= m.e.c; c++) {
+            if (!matrix[r]) matrix[r] = Array.from({ length: maxCols }, () => "");
+            if (matrix[r][c] === "" && val !== "") {
+              matrix[r][c] = val;
+            }
+          }
+        }
+      });
+
+      return matrix;
+    }
+
+    function parseCabinetMatrix(matrix, modObj) {
+      const nonEmptyRows = (matrix || []).filter(r => r.some(cell => String(cell ?? "").trim() !== ""));
+      modObj.banner = "";
+      modObj.groupHeaders = [];
+      modObj.headers = [];
+      modObj.rows = [];
+
+      if (!nonEmptyRows.length) return;
+
+      const bannerIdx = nonEmptyRows.findIndex(r =>
+        r.some(cell => /cabinet\s*card|ssc-|mapping\s*list|cross\s*connection|bulk\s*loader/i.test(cell) && r.filter(Boolean).length <= 3)
+      );
+      if (bannerIdx !== -1) {
+        modObj.banner = nonEmptyRows[bannerIdx].filter(Boolean).join(" — ");
+      }
+
+      const subHdrIdx = nonEmptyRows.findIndex(r => {
+        const upper = r.map(x => String(x || "").trim().toUpperCase());
+        const hits = ["N.", "NO.", "NO", "TYPE", "TYBE", "NUM", "FROM", "TUBE", "BN. NO."].filter(k => upper.includes(k));
+        return hits.length >= 2;
+      });
+
+      if (subHdrIdx !== -1) {
+        modObj.headers = nonEmptyRows[subHdrIdx];
+        if (subHdrIdx > 0) {
+          const prev = nonEmptyRows[subHdrIdx - 1];
+          const hasGroup = prev.some(x => /feed|splitter|patch|odf|bundle|secondary|main|backup/i.test(x));
+          if (hasGroup) modObj.groupHeaders = prev;
+        }
+        modObj.rows = nonEmptyRows.slice(subHdrIdx + 1);
+      } else {
+        const startIdx = bannerIdx !== -1 ? bannerIdx + 1 : 0;
+        modObj.headers = nonEmptyRows[startIdx] || [];
+        modObj.rows = nonEmptyRows.slice(startIdx + 1);
+      }
+    }
+
+    function renderAll() {
+      renderBrandLogo();
+      renderProjects();
+      renderSubs();
+      renderModule();
+    }
+
+    function renderProjects() {
+      const box = document.getElementById("projects-grid");
+      box.innerHTML = "";
+      PROJECTS.forEach((p, i) => {
+        const total = state[p.name].subs.reduce((a, s) => a + subCount(s), 0);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "proj-btn" + (i === pIdx ? " active" : "");
+        btn.innerHTML = `<span class="proj-badge" style="background:${p.color}">${esc(p.badge)}</span><div><div style="font-weight:bold;font-size:13px">${esc(p.name)}</div><div class="muted">${state[p.name].subs.length} فولدر • ${total} سجل</div></div>`;
+        btn.onclick = () => { pIdx = i; sIdx = 0; renderAll(); };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderSubs() {
+      const proj = curProj();
+      const subs = curSubs();
+      document.getElementById("parent-name").textContent = proj.name;
+      const pills = document.getElementById("sub-pills");
+      pills.innerHTML = "";
+      subs.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "sub-pill" + (i === sIdx ? " active" : "");
+        b.textContent = `📁 ${s.title} (${subCount(s)})`;
+        b.onclick = () => { sIdx = i; renderAll(); };
+        pills.appendChild(b);
+      });
+    }
+
+    function renderModule() {
+      const proj = curProj();
+      const sub = curSub();
+      const modObj = sub[activeMod];
+
+      document.getElementById("active-cabin-title").textContent = `${proj.name} — ${sub.title}`;
+      document.getElementById("cnt-bulk").textContent = sub.bulk.rows.length;
+      document.getElementById("cnt-cross").textContent = sub.cross.rows.length;
+      document.getElementById("cnt-mapping").textContent = sub.mapping.rows.length;
+
+      ["bulk", "cross", "mapping"].forEach(m => {
+        document.getElementById("card-" + m).classList.toggle("selected", m === activeMod);
+      });
+
+      document.getElementById("viewer-title").textContent = `${MODS[activeMod]} — ${sub.title}`;
+      document.getElementById("viewer-meta").textContent = `${modObj.fileName ? "ملف: " + modObj.fileName + " • " : ""}${modObj.activeSheet ? "شيت: " + modObj.activeSheet + " • " : ""}عدد الصفوف: ${modObj.rows.length}`;
+
+      const bannerEl = document.getElementById("card-banner");
+      if (modObj.banner) {
+        bannerEl.style.display = "block";
+        bannerEl.textContent = modObj.banner;
+      } else {
+        bannerEl.style.display = "none";
+        bannerEl.textContent = "";
+      }
+
+      const sheetSel = document.getElementById("sheet-select");
+      const sheetNames = Object.keys(modObj.sheets || {});
+      if (sheetNames.length > 0) {
+        sheetSel.style.display = "inline-block";
+        sheetSel.innerHTML = sheetNames.map(sn => `<option value="${esc(sn)}" ${sn === modObj.activeSheet ? "selected" : ""}>${esc(sn)}</option>`).join("");
+      } else {
+        sheetSel.style.display = "none";
+      }
+
+      const maxCols = Math.max(
+        modObj.groupHeaders.length,
+        modObj.headers.length,
+        ...modObj.rows.map(r => r.length),
+        1
+      );
+
+      let theadHtml = "";
+      if (modObj.groupHeaders.length) {
+        theadHtml += `<tr class="group-row">` +
+          Array.from({ length: maxCols }, (_, i) => `<th>${esc(modObj.groupHeaders[i] || "")}</th>`).join("") +
+          `<th>—</th></tr>`;
+      }
+      theadHtml += `<tr>` +
+        Array.from({ length: maxCols }, (_, i) => `<th>${esc(modObj.headers[i] || `عمود ${i + 1}`)}</th>`).join("") +
+        `<th>حذف</th></tr>`;
+      document.getElementById("thead").innerHTML = theadHtml;
+
+      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      const filtered = modObj.rows
+        .map((r, idx) => ({ r, idx }))
+        .filter(({ r }) => !q || r.some(c => String(c ?? "").toLowerCase().includes(q)));
+
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = "";
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="${maxCols + 1}" class="muted" style="text-align:center;padding:18px">لا توجد بيانات معروضة في هذا القسم</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(({ r, idx }) => {
+        const tr = document.createElement("tr");
+        for (let c = 0; c < maxCols; c++) {
+          const td = document.createElement("td");
+          const val = String(r[c] ?? "").trim();
+          td.textContent = val || "";
+          if (c === 0 && val) td.style.fontWeight = "bold";
+          tr.appendChild(td);
+        }
+        const tdDel = document.createElement("td");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "del-btn";
+        btn.textContent = "حذف";
+        btn.onclick = () => { modObj.rows.splice(idx, 1); save(); renderAll(); };
+        tdDel.appendChild(btn);
+        tr.appendChild(tdDel);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function parseWorkbookArrayBuffer(buf, fileName, mod) {
+      const modObj = curSub()[mod];
+      const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
+      modObj.sheets = {};
+      wb.SheetNames.forEach(name => {
+        modObj.sheets[name] = unmergeSheetToMatrix(wb.Sheets[name]);
+      });
+      const preferred =
+        mod === "mapping"
+          ? wb.SheetNames.find(n => /ssc|map/i.test(n)) || wb.SheetNames[0]
+          : wb.SheetNames[0];
+      modObj.activeSheet = preferred;
+      parseCabinetMatrix(modObj.sheets[preferred], modObj);
+      modObj.fileName = fileName;
+      activeMod = mod;
+      save();
+      renderAll();
+    }
+
+    window.setMod = function (m) {
+      activeMod = m;
+      document.getElementById("search-input").value = "";
+      renderModule();
+    };
+
+    window.pickFile = function (ev, mod) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const lower = file.name.toLowerCase();
+      const modObj = curSub()[mod];
+
+      if ((lower.endsWith(".xlsx") || lower.endsWith(".xls")) && window.XLSX) {
+        const r = new FileReader();
+        r.onload = e => parseWorkbookArrayBuffer(e.target.result, file.name, mod);
+        r.readAsArrayBuffer(file);
+      } else if (lower.endsWith(".json")) {
+        const r = new FileReader();
+        r.onload = e => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const arr = Array.isArray(parsed[mod]) ? parsed[mod] : (Array.isArray(parsed) ? parsed : []);
+            if (arr.length && Array.isArray(arr[0])) {
+              parseCabinetMatrix(arr, modObj);
+            } else if (arr.length && typeof arr[0] === "object") {
+              const keys = Array.from(new Set(arr.flatMap(x => Object.keys(x || {}))));
+              modObj.groupHeaders = [];
+              modObj.banner = "";
+              modObj.headers = keys;
+              modObj.rows = arr.map(x => keys.map(k => String(x[k] ?? "").trim())).filter(r => r.some(Boolean));
+            }
+            modObj.fileName = file.name;
+            activeMod = mod;
+            save();
+            renderAll();
+          } catch {}
+        };
+        r.readAsText(file, "UTF-8");
+      } else {
+        const r = new FileReader();
+        r.onload = e => {
+          const rows = e.target.result.replace(/^\uFEFF/, "").split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+            .map(l => l.split(",").map(c => c.trim().replace(/^"|"$/g, "")));
+          parseCabinetMatrix(rows, modObj);
+          modObj.fileName = file.name;
+          activeMod = mod;
+          save();
+          renderAll();
+        };
+        r.readAsText(file, "UTF-8");
+      }
+      ev.target.value = "";
+    };
+
+    document.getElementById("logo-input").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        state.brandLogo = ev.target.result;
+        save();
+        renderBrandLogo();
+      };
+      r.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("sheet-select").addEventListener("change", e => {
+      const modObj = curSub()[activeMod];
+      const name = e.target.value;
+      const matrix = modObj.sheets?.[name];
+      if (matrix) {
+        modObj.activeSheet = name;
+        parseCabinetMatrix(matrix, modObj);
+        save();
+        renderModule();
+      }
+    });
+
+    document.getElementById("search-input").addEventListener("input", renderModule);
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      const sub = curSub();
+      if (!sub[activeMod].rows.length) return;
+      if (confirm("مسح جميع بيانات هذا القسم؟")) {
+        sub[activeMod] = emptyMod();
+        save();
+        renderAll();
+      }
+    });
+
+    document.getElementById("add-sub-btn").addEventListener("click", () => {
+      const inp = document.getElementById("sub-input");
+      const title = (inp.value || "").trim();
+      if (!title) return;
+      curSubs().push(makeSub(title));
+      sIdx = curSubs().length - 1;
+      inp.value = "";
+      save();
+      renderAll();
+    });
+
+    document.getElementById("del-sub-btn").addEventListener("click", () => {
+      const subs = curSubs();
+      if (subs.length <= 1) subs[0] = makeSub("الرئيسي");
+      else subs.splice(sIdx, 1);
+      sIdx = 0;
+      save();
+      renderAll();
+    });
+
+    document.getElementById("export-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ project: curProj().name, subfolder: curSub().title, ...curSub() }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${curProj().name}-${curSub().title}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      if (confirm("إعادة ضبط كافة البيانات؟")) {
+        state = initState();
+        pIdx = 0; sIdx = 0;
+        save();
+        renderAll();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
