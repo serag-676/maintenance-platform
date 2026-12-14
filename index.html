@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>هايتكنوفل — إدارة القطاعات والكبائن • شهادات PDF</title>
+  <title>هايتكنوفل - إدارة القطاعات والكبائن</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -13,6 +13,15 @@
       background: #050811;
       color: #f8fafc;
       min-height: 100vh;
+    }
+    .js-error-box {
+      display: none;
+      background: #450a0a;
+      border-bottom: 2px solid #ef4444;
+      color: #fecaca;
+      padding: 10px 20px;
+      font-size: 12px;
+      font-weight: bold;
     }
     .topbar {
       background: #0c1322;
@@ -247,4 +256,242 @@
     }
     .card-banner {
       background: #111b2e;
-      border: 1px solid #
+      border: 1px solid #26354d;
+      color: #f87171;
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      display: none;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td {
+      padding: 8px 10px;
+      border: 1px solid #1e293b;
+      text-align: center;
+      white-space: nowrap;
+    }
+    th { background: #111b2e; color: #e2e8f0; position: sticky; top: 0; }
+    .group-row th { background: #172554; color: #bfdbfe; }
+    .del-btn {
+      background: transparent;
+      border: 1px solid #dc2626;
+      color: #f87171;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .del-btn:hover { background: #7f1d1d; color: #fff; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+    }
+    .pdf-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fca5a5;
+      font-weight: bold;
+      font-size: 11px;
+    }
+    .pdf-preview-box {
+      margin-top: 14px;
+      background: #050811;
+      border: 1px solid #223047;
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+    }
+    .pdf-frame {
+      width: 100%;
+      height: 480px;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      background: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <div id="js-error-box" class="js-error-box"></div>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-logo" title="هايتكنوفل - HIGH TECH NOVEL TELECOMMUNICATIONS AND NETWORKS">
+        <span class="brand-mark" id="brand-mark">HTN</span>
+        <img id="brand-img" class="brand-img" alt="شعار هايتكنوفل" />
+        <div>
+          <div class="brand-name">هايتكنوفل</div>
+          <div class="brand-sub">HIGH TECH NOVEL</div>
+          <div class="brand-net">TELECOMMUNICATIONS &amp; NETWORKS</div>
+        </div>
+      </div>
+      <div>
+        <h1>منصة إدارة القطاعات والكبائن</h1>
+        <p>مشروع &rarr; قطاع &rarr; كابينة | BULK LOADER | CROSS CONNECTION | MAPPING LIST | شهادات PDF</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <label class="btn btn-amber">
+        رفع صورة شعار هايتكنوفل
+        <input type="file" accept="image/*" id="logo-input" class="hidden" />
+      </label>
+      <button type="button" class="btn" id="export-btn">تصدير بيانات الكابينة JSON</button>
+      <button type="button" class="btn btn-red" id="reset-btn">إعادة ضبط</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="section-label">1. المشاريع الرئيسية</div>
+      <div class="projects-grid" id="projects-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="tree-box">
+        <div class="section-label" style="color:#7dd3fc;">2. القطاعات داخل <span id="parent-name">لافيستا</span></div>
+        <div class="bar-row">
+          <input type="text" id="sector-input" placeholder="اسم القطاع الجديد (مثال: قطاع 1 أو قطاع A)" style="flex:1;min-width:220px;" />
+          <button type="button" class="btn btn-blue" id="add-sector-btn">+ إضافة قطاع</button>
+          <button type="button" class="btn btn-amber" id="rename-sector-btn">إعادة تسمية القطاع</button>
+          <button type="button" class="btn btn-red" id="del-sector-btn">حذف القطاع</button>
+        </div>
+        <div class="pills-row" id="sector-pills"></div>
+      </div>
+
+      <div class="tree-box">
+        <div class="section-label" style="color:#6ee7b7;">3. الكبائن / الفولدرات الفرعية داخل <span id="active-sector-label">القطاع الرئيسي</span></div>
+        <div class="quick-cabins" id="quick-cabins"></div>
+        <div class="bar-row">
+          <input type="text" id="cabin-input" placeholder="اسم الكابينة الجديدة داخل القطاع (مثال: 4-1)" style="flex:1;min-width:220px;" />
+          <button type="button" class="btn btn-green" id="add-cabin-btn">+ إضافة كابينة</button>
+          <button type="button" class="btn btn-amber" id="rename-cabin-btn">إعادة تسمية الكابينة</button>
+          <button type="button" class="btn btn-red" id="del-cabin-btn">حذف الكابينة</button>
+        </div>
+        <div class="pills-row" id="cabin-pills"></div>
+      </div>
+
+      <h2 id="active-cabin-title" style="margin:14px 0 12px;">لافيستا - القطاع الرئيسي - 1-1</h2>
+
+      <div class="modules-grid">
+        <div class="module-card" id="card-bulk">
+          <div class="module-top">
+            <h3 class="module-title tag-bulk">BULK LOADER (<span id="cnt-bulk">0</span>)</h3>
+            <button type="button" class="btn" onclick="setMod('bulk')">فتح البيانات</button>
+          </div>
+          <label class="btn btn-green">
+            رفع ملف BULK LOADER (Excel / CSV / JSON)
+            <input type="file" accept=".xlsx,.xls,.csv,.json" class="hidden" onchange="pickFile(event, 'bulk')" />
+          </label>
+        </div>
+
+        <div class="module-card" id="card-cross">
+          <div class="module-top">
+            <h3 class="module-title tag-cross">CROSS CONNECTION (<span id="cnt-cross">0</span>)</h3>
+            <button type="button" class="btn" onclick="setMod('cross')">فتح البيانات</button>
+          </div>
+          <label class="btn btn-blue">
+            رفع ملف CROSS CONNECTION (Excel / CSV / JSON)
+            <input type="file" accept=".xlsx,.xls,.csv,.json" class="hidden" onchange="pickFile(event, 'cross')" />
+          </label>
+        </div>
+
+        <div class="module-card selected" id="card-mapping">
+          <div class="module-top">
+            <h3 class="module-title tag-mapping">MAPPING LIST (<span id="cnt-mapping">0</span>)</h3>
+            <button type="button" class="btn" onclick="setMod('mapping')">فتح البيانات</button>
+          </div>
+          <label class="btn btn-purple">
+            رفع ملف MAPPING LIST (Excel / CSV / JSON)
+            <input type="file" accept=".xlsx,.xls,.csv,.json" class="hidden" onchange="pickFile(event, 'mapping')" />
+          </label>
+        </div>
+
+        <div class="module-card" id="card-certs">
+          <div class="module-top">
+            <h3 class="module-title tag-certs">شهادات PDF (<span id="cnt-certs">0</span>)</h3>
+            <a href="#certs-section" class="btn btn-amber">عرض الشهادات</a>
+          </div>
+          <div class="muted">إضافة ومعاينة وتحميل شهادات الكابينة بصيغة PDF</div>
+        </div>
+      </div>
+
+      <div class="viewer-box">
+        <div class="viewer-toolbar">
+          <div>
+            <strong id="viewer-title">MAPPING LIST</strong>
+            <span class="muted" id="viewer-meta" style="margin-right:8px;"></span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="sheet-select" style="width:200px;display:none;"></select>
+            <input type="text" id="search-input" placeholder="بحث في كل الأعمدة والصفوف..." style="width:240px;" />
+            <button type="button" class="btn btn-red" id="clear-btn">مسح بيانات القسم</button>
+          </div>
+        </div>
+        <div class="card-banner" id="card-banner"></div>
+        <div style="overflow-x:auto;max-height:520px;">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="viewer-box" id="certs-section">
+        <div class="viewer-toolbar">
+          <div>
+            <strong class="tag-certs">شهادات PDF للكابينة - <span id="certs-cabin-label">لافيستا - القطاع الرئيسي - 1-1</span></strong>
+            <span class="muted" style="margin-right:8px;">عدد شهادات PDF: <span id="certs-total-label">0</span></span>
+          </div>
+          <input type="text" id="cert-search" placeholder="بحث في شهادات PDF..." style="width:220px;" />
+        </div>
+
+        <form class="module-card" id="cert-form" style="margin-bottom:14px;">
+          <div class="form-grid">
+            <input type="text" id="cert-title" placeholder="اسم / رقم الشهادة (مثال: شهادة فايبر 1-1)" required />
+            <input type="text" id="cert-type" placeholder="النوع / الجهة (اختبار، معايرة، استلام...)" />
+            <input type="text" id="cert-date" placeholder="التاريخ (مثال: 2026-12-14)" />
+            <input type="text" id="cert-notes" placeholder="ملاحظات إضافية" />
+            <input type="file" id="cert-file" accept=".pdf,application/pdf" title="ملف الشهادة بصيغة PDF" />
+          </div>
+          <button type="submit" class="btn btn-amber">+ إضافة شهادة PDF إلى الكابينة</button>
+        </form>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الشهادة</th>
+                <th>النوع / الجهة</th>
+                <th>التاريخ</th>
+                <th>ملاحظات</th>
+                <th>ملف PDF</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="certs-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pdf-preview-box" id="pdf-preview-box">
+          <div class="viewer-toolbar" style="margin-bottom:8px;">
+            <strong id="pdf-preview-title">معاينة ملف PDF</strong>
+            <button type="button" class="btn" id="close-pdf-preview">إغلاق المعاينة</button>
+          </div>
+          <iframe id="pdf-frame" class="pdf-frame" title="معاينة شهادة PDF"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("error", function (ev) {
+      const box = document.getElementById("js-error-box");
+      if (box) {
+        box.style.display = "block";
+        box.textContent = "تنبيه برمجي: " + (ev.message || "حدث خطأ في الصفحة") + (ev.lineno ? " (السطر " + ev.
