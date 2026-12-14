@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة البيانات — Bulk Loader • Cross Connection • Mapping List</title>
+  <title>إدارة الكبائن — Cabinet Card • Bulk Loader • Cross Connection • Mapping List</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -27,7 +27,7 @@
     .topbar h1 { margin: 0; font-size: 19px; }
     .topbar p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
     .container {
-      max-width: 1400px;
+      max-width: 1440px;
       margin: 0 auto;
       padding: 20px;
       display: grid;
@@ -159,9 +159,26 @@
       gap: 10px;
       margin-bottom: 10px;
     }
+    .card-banner {
+      background: #111b2e;
+      border: 1px solid #26354d;
+      color: #f87171;
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      display: none;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid #1e293b; text-align: right; white-space: nowrap; }
+    th, td {
+      padding: 8px 10px;
+      border: 1px solid #1e293b;
+      text-align: center;
+      white-space: nowrap;
+    }
     th { background: #111b2e; color: #e2e8f0; position: sticky; top: 0; }
+    .group-row th { background: #172554; color: #bfdbfe; }
     .del-btn {
       background: transparent;
       border: 1px solid #dc2626;
@@ -173,19 +190,13 @@
       font-family: inherit;
     }
     .del-btn:hover { background: #7f1d1d; color: #fff; }
-    .github-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div>
-      <h1>عرض وإدارة كل بيانات الكبائن</h1>
-      <p>BULK LOADER • CROSS CONNECTION • MAPPING LIST داخل كل فولدر فرعي</p>
+      <h1>عرض بيانات الكبائن — Cabinet Card & Mapping List</h1>
+      <p>BULK LOADER • CROSS CONNECTION • MAPPING LIST مع فك الخلايا المدمجة ودعم الشيتات المتعددة</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" class="btn" id="export-btn">تصدير بيانات الكابينة JSON</button>
@@ -211,7 +222,7 @@
       <h2 id="active-cabin-title" style="margin:16px 0 12px;">لافيستا — الرئيسي</h2>
 
       <div class="modules-grid">
-        <div class="module-card selected" id="card-bulk">
+        <div class="module-card" id="card-bulk">
           <div class="module-top">
             <h3 class="module-title tag-bulk">BULK LOADER (<span id="cnt-bulk">0</span>)</h3>
             <button type="button" class="btn" onclick="setMod('bulk')">فتح البيانات</button>
@@ -220,10 +231,6 @@
             رفع ملف BULK LOADER (Excel / CSV / JSON)
             <input type="file" accept=".xlsx,.xls,.csv,.json" class="hidden" onchange="pickFile(event, 'bulk')" />
           </label>
-          <div class="github-bar">
-            <input type="text" id="url-bulk" placeholder="رابط Raw للملف على GitHub (اختياري)" />
-            <button type="button" class="btn" onclick="loadFromUrl('bulk')">جلب</button>
-          </div>
         </div>
 
         <div class="module-card" id="card-cross">
@@ -235,13 +242,9 @@
             رفع ملف CROSS CONNECTION (Excel / CSV / JSON)
             <input type="file" accept=".xlsx,.xls,.csv,.json" class="hidden" onchange="pickFile(event, 'cross')" />
           </label>
-          <div class="github-bar">
-            <input type="text" id="url-cross" placeholder="رابط Raw للملف على GitHub (اختياري)" />
-            <button type="button" class="btn" onclick="loadFromUrl('cross')">جلب</button>
-          </div>
         </div>
 
-        <div class="module-card" id="card-mapping">
+        <div class="module-card selected" id="card-mapping">
           <div class="module-top">
             <h3 class="module-title tag-mapping">MAPPING LIST (<span id="cnt-mapping">0</span>)</h3>
             <button type="button" class="btn" onclick="setMod('mapping')">فتح البيانات</button>
@@ -250,26 +253,23 @@
             رفع ملف MAPPING LIST (Excel / CSV / JSON)
             <input type="file" accept=".xlsx,.xls,.csv,.json" class="hidden" onchange="pickFile(event, 'mapping')" />
           </label>
-          <div class="github-bar">
-            <input type="text" id="url-mapping" placeholder="رابط Raw للملف على GitHub (اختياري)" />
-            <button type="button" class="btn" onclick="loadFromUrl('mapping')">جلب</button>
-          </div>
         </div>
       </div>
 
       <div class="viewer-box">
         <div class="viewer-toolbar">
           <div>
-            <strong id="viewer-title">BULK LOADER</strong>
+            <strong id="viewer-title">MAPPING LIST</strong>
             <span class="muted" id="viewer-meta" style="margin-right:8px;"></span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="sheet-select" style="width:180px;display:none;"></select>
-            <input type="text" id="search-input" placeholder="بحث في كل البيانات..." style="width:220px;" />
+            <select id="sheet-select" style="width:200px;display:none;"></select>
+            <input type="text" id="search-input" placeholder="بحث في كل الأعمدة والصفوف..." style="width:240px;" />
             <button type="button" class="btn btn-red" id="clear-btn">مسح بيانات القسم</button>
           </div>
         </div>
-        <div style="overflow-x:auto;max-height:520px;">
+        <div class="card-banner" id="card-banner"></div>
+        <div style="overflow-x:auto;max-height:560px;">
           <table>
             <thead id="thead"></thead>
             <tbody id="tbody"></tbody>
@@ -290,16 +290,24 @@
     ];
 
     const MODS = {
-      bulk: { label: "BULK LOADER", prop: "bulk" },
-      cross: { label: "CROSS CONNECTION", prop: "cross" },
-      mapping: { label: "MAPPING LIST", prop: "mapping" }
+      bulk: "BULK LOADER",
+      cross: "CROSS CONNECTION",
+      mapping: "MAPPING LIST"
     };
 
-    const KEY = "cabin_all_data_v3";
-    let pIdx = 0, sIdx = 0, activeMod = "bulk";
+    const KEY = "cabin_mapping_card_v4";
+    let pIdx = 0, sIdx = 0, activeMod = "mapping";
 
     function emptyMod() {
-      return { headers: [], rows: [], sheets: {}, fileName: "", url: "" };
+      return {
+        banner: "",
+        groupHeaders: [],
+        headers: [],
+        rows: [],
+        sheets: {},
+        activeSheet: "",
+        fileName: ""
+      };
     }
 
     function makeSub(title) {
@@ -321,6 +329,7 @@
       state[p.name].subs.forEach(sub => {
         ["bulk", "cross", "mapping"].forEach(m => {
           if (!sub[m]) sub[m] = emptyMod();
+          sub[m].groupHeaders = Array.isArray(sub[m].groupHeaders) ? sub[m].groupHeaders : [];
           sub[m].headers = Array.isArray(sub[m].headers) ? sub[m].headers : [];
           sub[m].rows = Array.isArray(sub[m].rows) ? sub[m].rows : [];
           sub[m].sheets = sub[m].sheets && typeof sub[m].sheets === "object" ? sub[m].sheets : {};
@@ -348,273 +357,4 @@
       return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function renderAll() {
-      renderProjects();
-      renderSubs();
-      renderModule();
-    }
-
-    function renderProjects() {
-      const box = document.getElementById("projects-grid");
-      box.innerHTML = "";
-      PROJECTS.forEach((p, i) => {
-        const total = state[p.name].subs.reduce((a, s) => a + subCount(s), 0);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "proj-btn" + (i === pIdx ? " active" : "");
-        btn.innerHTML = `<span class="proj-badge" style="background:${p.color}">${esc(p.badge)}</span><div><div style="font-weight:bold;font-size:13px">${esc(p.name)}</div><div class="muted">${state[p.name].subs.length} فولدر • ${total} سجل</div></div>`;
-        btn.onclick = () => { pIdx = i; sIdx = 0; renderAll(); };
-        box.appendChild(btn);
-      });
-    }
-
-    function renderSubs() {
-      const proj = curProj();
-      const subs = curSubs();
-      document.getElementById("parent-name").textContent = proj.name;
-      const pills = document.getElementById("sub-pills");
-      pills.innerHTML = "";
-      subs.forEach((s, i) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "sub-pill" + (i === sIdx ? " active" : "");
-        b.textContent = `📁 ${s.title} (${subCount(s)})`;
-        b.onclick = () => { sIdx = i; renderAll(); };
-        pills.appendChild(b);
-      });
-    }
-
-    function renderModule() {
-      const proj = curProj();
-      const sub = curSub();
-      const modObj = sub[activeMod];
-
-      document.getElementById("active-cabin-title").textContent = `${proj.name} — ${sub.title}`;
-      document.getElementById("cnt-bulk").textContent = sub.bulk.rows.length;
-      document.getElementById("cnt-cross").textContent = sub.cross.rows.length;
-      document.getElementById("cnt-mapping").textContent = sub.mapping.rows.length;
-
-      document.getElementById("url-bulk").value = sub.bulk.url || "";
-      document.getElementById("url-cross").value = sub.cross.url || "";
-      document.getElementById("url-mapping").value = sub.mapping.url || "";
-
-      ["bulk", "cross", "mapping"].forEach(m => {
-        document.getElementById("card-" + m).classList.toggle("selected", m === activeMod);
-      });
-
-      document.getElementById("viewer-title").textContent = `${MODS[activeMod].label} — ${sub.title}`;
-      document.getElementById("viewer-meta").textContent = `${modObj.fileName ? "ملف: " + modObj.fileName + " • " : ""}عدد الصفوف: ${modObj.rows.length}`;
-
-      const sheetSel = document.getElementById("sheet-select");
-      const sheetNames = Object.keys(modObj.sheets || {});
-      if (sheetNames.length > 1) {
-        sheetSel.style.display = "inline-block";
-        sheetSel.innerHTML = sheetNames.map(sn => `<option value="${esc(sn)}">${esc(sn)}</option>`).join("");
-      } else {
-        sheetSel.style.display = "none";
-      }
-
-      const maxCols = Math.max(modObj.headers.length, ...modObj.rows.map(r => r.length), 1);
-      const headers = Array.from({ length: maxCols }, (_, i) => modObj.headers[i] || `عمود ${i + 1}`);
-      document.getElementById("thead").innerHTML = "<tr>" + headers.map(h => `<th>${esc(h)}</th>`).join("") + "<th>حذف</th></tr>";
-
-      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
-      const filtered = modObj.rows
-        .map((r, idx) => ({ r, idx }))
-        .filter(({ r }) => !q || r.some(c => String(c ?? "").toLowerCase().includes(q)));
-
-      const tbody = document.getElementById("tbody");
-      tbody.innerHTML = "";
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="${maxCols + 1}" class="muted" style="text-align:center;padding:18px">لا توجد بيانات معروضة في هذا القسم</td></tr>`;
-        return;
-      }
-
-      filtered.forEach(({ r, idx }) => {
-        const tr = document.createElement("tr");
-        for (let c = 0; c < maxCols; c++) {
-          const td = document.createElement("td");
-          td.textContent = String(r[c] ?? "").trim() || "-";
-          tr.appendChild(td);
-        }
-        const tdDel = document.createElement("td");
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "del-btn";
-        btn.textContent = "حذف";
-        btn.onclick = () => { modObj.rows.splice(idx, 1); save(); renderAll(); };
-        tdDel.appendChild(btn);
-        tr.appendChild(tdDel);
-        tbody.appendChild(tr);
-      });
-    }
-
-    function applyMatrixToMod(matrix, modObj) {
-      const clean = (matrix || [])
-        .map(r => (Array.isArray(r) ? r.map(v => (v === undefined || v === null ? "" : String(v).trim())) : []))
-        .filter(r => r.some(Boolean));
-      if (!clean.length) return;
-      modObj.headers = clean[0];
-      modObj.rows = clean.slice(1).filter(r => r.some(Boolean));
-    }
-
-    function parseWorkbookArrayBuffer(buf, fileName, mod) {
-      const modObj = curSub()[mod];
-      const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
-      modObj.sheets = {};
-      wb.SheetNames.forEach(name => {
-        modObj.sheets[name] = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: "" });
-      });
-      const firstSheet = wb.SheetNames[0];
-      applyMatrixToMod(modObj.sheets[firstSheet], modObj);
-      modObj.fileName = fileName;
-      activeMod = mod;
-      save();
-      renderAll();
-    }
-
-    window.setMod = function (m) {
-      activeMod = m;
-      document.getElementById("search-input").value = "";
-      renderModule();
-    };
-
-    window.pickFile = function (ev, mod) {
-      const file = ev.target.files[0];
-      if (!file) return;
-      const lower = file.name.toLowerCase();
-      const modObj = curSub()[mod];
-
-      if ((lower.endsWith(".xlsx") || lower.endsWith(".xls")) && window.XLSX) {
-        const r = new FileReader();
-        r.onload = e => parseWorkbookArrayBuffer(e.target.result, file.name, mod);
-        r.readAsArrayBuffer(file);
-      } else if (lower.endsWith(".json")) {
-        const r = new FileReader();
-        r.onload = e => {
-          try {
-            const parsed = JSON.parse(e.target.result);
-            const arr = Array.isArray(parsed[mod]) ? parsed[mod] : (Array.isArray(parsed) ? parsed : []);
-            if (arr.length && Array.isArray(arr[0])) {
-              applyMatrixToMod(arr, modObj);
-            } else if (arr.length && typeof arr[0] === "object") {
-              const keys = Array.from(new Set(arr.flatMap(x => Object.keys(x || {}))));
-              modObj.headers = keys;
-              modObj.rows = arr.map(x => keys.map(k => String(x[k] ?? "").trim())).filter(r => r.some(Boolean));
-            }
-            modObj.fileName = file.name;
-            activeMod = mod;
-            save();
-            renderAll();
-          } catch {}
-        };
-        r.readAsText(file, "UTF-8");
-      } else {
-        const r = new FileReader();
-        r.onload = e => {
-          const rows = e.target.result.replace(/^\uFEFF/, "").split(/\r?\n/).map(l => l.trim()).filter(Boolean)
-            .map(l => l.split(",").map(c => c.trim().replace(/^"|"$/g, "")));
-          applyMatrixToMod(rows, modObj);
-          modObj.fileName = file.name;
-          activeMod = mod;
-          save();
-          renderAll();
-        };
-        r.readAsText(file, "UTF-8");
-      }
-      ev.target.value = "";
-    };
-
-    window.loadFromUrl = async function (mod) {
-      const inp = document.getElementById("url-" + mod);
-      const url = (inp.value || "").trim();
-      if (!url) return;
-      curSub()[mod].url = url;
-      save();
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("fetch failed");
-        const lower = url.split("?")[0].toLowerCase();
-        if (lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
-          const buf = await res.arrayBuffer();
-          parseWorkbookArrayBuffer(buf, url.split("/").pop() || "github.xlsx", mod);
-        } else {
-          const txt = await res.text();
-          const rows = txt.replace(/^\uFEFF/, "").split(/\r?\n/).map(l => l.trim()).filter(Boolean)
-            .map(l => l.split(",").map(c => c.trim().replace(/^"|"$/g, "")));
-          applyMatrixToMod(rows, curSub()[mod]);
-          curSub()[mod].fileName = url.split("/").pop() || "github.csv";
-          activeMod = mod;
-          save();
-          renderAll();
-        }
-      } catch {
-        alert("تعذر جلب الملف من الرابط مباشرة. تأكد أن الرابط Raw ومفتوح بدون قيود صلاحيات.");
-      }
-    };
-
-    document.getElementById("sheet-select").addEventListener("change", e => {
-      const modObj = curSub()[activeMod];
-      const sheetMatrix = modObj.sheets?.[e.target.value];
-      if (sheetMatrix) {
-        applyMatrixToMod(sheetMatrix, modObj);
-        save();
-        renderModule();
-      }
-    });
-
-    document.getElementById("search-input").addEventListener("input", renderModule);
-
-    document.getElementById("clear-btn").addEventListener("click", () => {
-      const sub = curSub();
-      if (!sub[activeMod].rows.length) return;
-      if (confirm("مسح جميع بيانات هذا القسم؟")) {
-        sub[activeMod] = emptyMod();
-        save();
-        renderAll();
-      }
-    });
-
-    document.getElementById("add-sub-btn").addEventListener("click", () => {
-      const inp = document.getElementById("sub-input");
-      const title = (inp.value || "").trim();
-      if (!title) return;
-      curSubs().push(makeSub(title));
-      sIdx = curSubs().length - 1;
-      inp.value = "";
-      save();
-      renderAll();
-    });
-
-    document.getElementById("del-sub-btn").addEventListener("click", () => {
-      const subs = curSubs();
-      if (subs.length <= 1) subs[0] = makeSub("الرئيسي");
-      else subs.splice(sIdx, 1);
-      sIdx = 0;
-      save();
-      renderAll();
-    });
-
-    document.getElementById("export-btn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ project: curProj().name, subfolder: curSub().title, ...curSub() }, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${curProj().name}-${curSub().title}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("reset-btn").addEventListener("click", () => {
-      if (confirm("إعادة ضبط كافة البيانات؟")) {
-        state = initState();
-        pIdx = 0; sIdx = 0;
-        save();
-        renderAll();
-      }
-    });
-
-    renderAll();
-  </script>
-</body>
-</html>
+    // فك دمج خلايا الشيت في
