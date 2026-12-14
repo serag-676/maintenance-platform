@@ -26,7 +26,7 @@
     }
     .topbar h1 { margin: 0; font-size: 20px; }
     .topbar p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
-    .container { max-width: 1240px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; }
     .panel {
       background: #0f172a;
       border: 1px solid #1e293b;
@@ -128,20 +128,67 @@
     }
     .btn-green { background: #059669; border-color: #10b981; color: #fff; }
     .btn-blue { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn-purple { background: #6d28d9; border-color: #8b5cf6; color: #fff; }
     .btn-amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
     .btn-red { background: #450a0a; border-color: #991b1b; color: #fecaca; }
     .stats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .stat-box { background: #1e293b; padding: 8px 14px; border-radius: 10px; font-size: 13px; }
+
+    /* أقسام بيانات الكابينة */
+    .cabin-section {
+      background: #080d18;
+      border: 1px solid #243247;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .cabin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cabin-tab {
+      background: #131c2e;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .cabin-tab.active[data-tab="bulk"] {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    .cabin-tab.active[data-tab="cross"] {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+    .cabin-tab.active[data-tab="mapping"] {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: #a78bfa;
+      color: #ddd6fe;
+    }
+
     .drop-box {
       border: 2px dashed rgba(251, 191, 36, 0.55);
       background: rgba(120, 53, 15, 0.12);
       border-radius: 14px;
-      padding: 20px;
+      padding: 18px;
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+    }
+    .drop-box.dragover {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
     }
     .drop-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
     .card-box { background: #131c2e; border: 1px solid #243247; border-radius: 12px; padding: 14px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0; }
     input, select {
@@ -155,11 +202,22 @@
       width: 100%;
     }
     .full-btn { width: 100%; padding: 10px; font-weight: bold; }
-    .data-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    .data-grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 16px; }
     @media (max-width: 900px) { .data-grid { grid-template-columns: 1fr; } }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px; border-bottom: 1px solid #1e293b; text-align: right; }
     th { background: #1e293b; color: #e2e8f0; }
+    .row-del-btn {
+      background: transparent;
+      border: 1px solid #dc2626;
+      color: #f87171;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-family: inherit;
+    }
+    .row-del-btn:hover { background: #7f1d1d; color: #fff; }
     .staff-item {
       background: #080d18;
       border: 1px solid #243247;
@@ -203,16 +261,24 @@
     .muted { color: #94a3b8; font-size: 12px; }
     .hidden-input { display: none; }
     #photo-preview { max-height: 64px; border-radius: 8px; border: 1px solid #334155; display: none; }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div>
       <h1>منصة فولدرات المشاريع</h1>
-      <p>6 مشاريع رئيسية + فولدرات فرعية متعددة + صور الفنيين + حذف من التوزيعة</p>
+      <p>6 مشاريع رئيسية + فولدرات فرعية (كبائن) • BULK LOADER • CROSS CONNECTION • MAPPING LIST</p>
     </div>
     <div class="stats">
-      <button type="button" class="btn" id="export-btn">تصدير الفولدر الفرعي JSON</button>
+      <button type="button" class="btn" id="export-btn">تصدير الكابينة JSON</button>
       <button type="button" class="btn btn-red" id="reset-btn">إعادة ضبط</button>
     </div>
   </div>
@@ -227,7 +293,7 @@
       <div class="subfolders-box">
         <div class="panel-title" style="color:#7dd3fc;">الفولدرات الفرعية داخل <span id="sub-parent-name">لافيستا</span></div>
         <div class="subfolders-toolbar">
-          <input type="text" id="new-sub-name" placeholder="اكتب اسم الفولدر الفرعي (مثال: مجاورة 1)" style="flex:1; min-width:220px;" />
+          <input type="text" id="new-sub-name" placeholder="اكتب اسم الفولدر الفرعي (مثال: كابينة 1-1)" style="flex:1; min-width:220px;" />
           <button type="button" class="btn btn-green" id="add-sub-btn">+ إضافة فولدر فرعي</button>
           <button type="button" class="btn btn-amber" id="rename-sub-btn">إعادة تسمية</button>
           <button type="button" class="btn btn-red" id="delete-sub-btn">حذف الفولدر الفرعي</button>
@@ -251,49 +317,83 @@
         </div>
 
         <div class="stats">
-          <div class="stat-box">الوحدات: <strong id="units-count" style="color:#34d399">0</strong></div>
-          <div class="stat-box">توزيعة الفنيين: <strong id="staff-count" style="color:#38bdf8">0</strong></div>
+          <div class="stat-box">BULK LOADER: <strong id="bulk-count" style="color:#34d399">0</strong></div>
+          <div class="stat-box">CROSS CONNECTION: <strong id="cross-count" style="color:#38bdf8">0</strong></div>
+          <div class="stat-box">MAPPING LIST: <strong id="mapping-count" style="color:#c4b5fd">0</strong></div>
+          <div class="stat-box">الفنيون: <strong id="staff-count" style="color:#fbbf24">0</strong></div>
         </div>
       </div>
 
-      <div class="drop-box" id="drop-box">
-        <div style="font-weight:bold; color:#fcd34d;">اسحب وأسقط ملفاتك هنا داخل <span id="drop-folder">لافيستا — الرئيسي</span></div>
-        <div class="muted" style="margin-top:4px;">يدعم Excel (.xlsx, .xls) و CSV و JSON للوحدات أو توزيعة الفنيين</div>
-        <div class="drop-actions">
-          <label class="btn btn-green">
-            رفع إكسل / CSV وحدات
-            <input type="file" accept=".xlsx,.xls,.csv" id="units-input" class="hidden-input" />
-          </label>
-          <label class="btn btn-blue">
-            رفع توزيعة الفنيين (Excel / CSV / JSON)
-            <input type="file" accept=".xlsx,.xls,.csv,.json" id="staff-input" class="hidden-input" />
-          </label>
-          <label class="btn">
-            استيراد JSON كامل
-            <input type="file" accept=".json" id="json-input" class="hidden-input" />
-          </label>
+      <!-- أقسام الكابينة الثلاثة -->
+      <div class="cabin-section">
+        <div class="cabin-tabs">
+          <button type="button" class="cabin-tab active" data-tab="bulk" id="tab-bulk">
+            BULK LOADER (<span id="tab-bulk-count">0</span>)
+          </button>
+          <button type="button" class="cabin-tab" data-tab="cross" id="tab-cross">
+            CROSS CONNECTION (<span id="tab-cross-count">0</span>)
+          </button>
+          <button type="button" class="cabin-tab" data-tab="mapping" id="tab-mapping">
+            MAPPING LIST (<span id="tab-mapping-count">0</span>)
+          </button>
+        </div>
+
+        <div class="drop-box" id="drop-box">
+          <div style="font-weight:bold; color:#fcd34d;">
+            اسحب وأسقط ملفات <span id="active-tab-label">BULK LOADER</span> هنا داخل <span id="drop-folder">لافيستا — الرئيسي</span>
+          </div>
+          <div class="muted" style="margin-top:4px;">
+            يدعم Excel (.xlsx, .xls) و CSV و JSON — يمكنك الرفع للقسم الحالي أو رفع أي ملف مباشرة
+          </div>
+          <div class="drop-actions">
+            <label class="btn btn-green">
+              رفع ملف BULK LOADER
+              <input type="file" accept=".xlsx,.xls,.csv,.json" id="bulk-file-input" class="hidden-input" />
+            </label>
+            <label class="btn btn-blue">
+              رفع ملف CROSS CONNECTION
+              <input type="file" accept=".xlsx,.xls,.csv,.json" id="cross-file-input" class="hidden-input" />
+            </label>
+            <label class="btn btn-purple">
+              رفع ملف MAPPING LIST
+              <input type="file" accept=".xlsx,.xls,.csv,.json" id="mapping-file-input" class="hidden-input" />
+            </label>
+            <label class="btn">
+              استيراد JSON كامل للكابينة
+              <input type="file" accept=".json" id="json-input" class="hidden-input" />
+            </label>
+          </div>
+        </div>
+
+        <form class="card-box" id="cabin-row-form" style="margin-bottom:14px;">
+          <div style="font-weight:bold; color:#fcd34d; margin-bottom:8px;">
+            إضافة سجل يدوي داخل <span id="form-tab-label">BULK LOADER</span>
+          </div>
+          <div class="form-grid" id="dynamic-form-fields"></div>
+          <button type="submit" class="btn btn-green full-btn" id="submit-row-btn">حفظ السجل في الكابينة</button>
+        </form>
+
+        <div class="card-box">
+          <div class="toolbar-row">
+            <div>
+              <span style="font-weight:bold;" id="table-title">بيانات BULK LOADER</span>
+              <span class="muted" id="section-file-label" style="margin-right:8px;"></span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <input type="text" id="section-search" placeholder="بحث داخل القسم..." style="width:220px;" />
+              <button type="button" class="btn btn-red" id="clear-section-btn">مسح القسم الحالي</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead id="cabin-thead"></thead>
+              <tbody id="cabin-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
       <div class="two-col">
-        <form class="card-box" id="unit-form">
-          <div style="font-weight:bold; color:#6ee7b7;">إضافة وحدة داخل الفولدر الفرعي</div>
-          <div class="form-grid">
-            <input type="text" id="u-cabin" placeholder="الكابينة / النطاق" required />
-            <input type="text" id="u-code" placeholder="رقم الوحدة" required />
-            <input type="text" id="u-neigh" placeholder="المجاورة / القطاع" required />
-            <select id="u-status">
-              <option value="سليم 100%">سليم 100%</option>
-              <option value="عطل مدني فقط">عطل مدني فقط</option>
-              <option value="عطل كهربي فقط">عطل كهربي فقط</option>
-              <option value="عطل كهربي ومدني">عطل كهربي ومدني</option>
-              <option value="وحدة مغلقة">وحدة مغلقة</option>
-              <option value="عميل (عطل مدني)">عميل (عطل مدني)</option>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-green full-btn">حفظ الوحدة</button>
-        </form>
-
         <form class="card-box" id="staff-form">
           <div style="font-weight:bold; color:#7dd3fc;">إضافة فني في توزيعة الفنيين</div>
           <div class="form-grid">
@@ -305,25 +405,6 @@
           </div>
           <button type="submit" class="btn btn-blue full-btn">إضافة إلى التوزيعة</button>
         </form>
-      </div>
-
-      <div class="data-grid">
-        <div class="card-box">
-          <div style="font-weight:bold; margin-bottom:10px;">وحدات الفولدر الفرعي</div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>الكابينة</th>
-                  <th>رقم الوحدة</th>
-                  <th>المجاورة</th>
-                  <th>الحالة</th>
-                </tr>
-              </thead>
-              <tbody id="units-tbody"></tbody>
-            </table>
-          </div>
-        </div>
 
         <div class="card-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -347,12 +428,60 @@
         { name: "حي المال والأعمال", badge: "CBD", color: "#047857" }
       ];
 
-      const KEY = "maintenance_subfolders_v8";
+      const SECTION_META = {
+        bulk: {
+          title: "BULK LOADER",
+          fileKey: "bulkFile",
+          fields: [
+            { key: "col1", placeholder: "الكابينة / العنصر / الكود", required: true },
+            { key: "col2", placeholder: "البورت / المنفذ / المصدر", required: false },
+            { key: "col3", placeholder: "البيانات / القيمة / الوجهة", required: false },
+            { key: "col4", placeholder: "الحالة / ملاحظات", required: false }
+          ],
+          headers: ["العمود 1 (الكود/العنصر)", "العمود 2 (البورت/المصدر)", "العمود 3 (البيانات/الوجهة)", "الحالة / ملاحظات", "إجراء"]
+        },
+        cross: {
+          title: "CROSS CONNECTION",
+          fileKey: "crossFile",
+          fields: [
+            { key: "col1", placeholder: "نقطة البداية / A-Side", required: true },
+            { key: "col2", placeholder: "نقطة النهاية / B-Side", required: false },
+            { key: "col3", placeholder: "الكابل / الفايبر / البورت", required: false },
+            { key: "col4", placeholder: "الحالة / ملاحظات", required: false }
+          ],
+          headers: ["نقطة البداية (A)", "نقطة النهاية (B)", "المسار / الكابل / البورت", "الحالة / ملاحظات", "إجراء"]
+        },
+        mapping: {
+          title: "MAPPING LIST",
+          fileKey: "mappingFile",
+          fields: [
+            { key: "col1", placeholder: "المصدر / Source", required: true },
+            { key: "col2", placeholder: "الهدف / Target / Mapped To", required: false },
+            { key: "col3", placeholder: "النوع / النطاق / الوصف", required: false },
+            { key: "col4", placeholder: "ملاحظات", required: false }
+          ],
+          headers: ["المصدر (Source)", "الهدف (Target)", "النوع / النطاق", "ملاحظات", "إجراء"]
+        }
+      };
+
+      const KEY = "maintenance_subfolders_v9";
       let activeProjIndex = 0;
       let activeSubIndex = 0;
+      let activeTab = "bulk";
 
       function makeSub(title) {
-        return { title: title, units: [], staff: [], staffFile: "", photo: "" };
+        return {
+          title: title,
+          bulk: [],
+          cross: [],
+          mapping: [],
+          bulkFile: "",
+          crossFile: "",
+          mappingFile: "",
+          staff: [],
+          staffFile: "",
+          photo: ""
+        };
       }
 
       function emptyState() {
@@ -374,6 +503,15 @@
         if (!state[p.name] || !Array.isArray(state[p.name].subfolders) || !state[p.name].subfolders.length) {
           state[p.name] = { subfolders: [makeSub("الرئيسي")] };
         }
+        state[p.name].subfolders.forEach(sub => {
+          if (!Array.isArray(sub.bulk)) sub.bulk = [];
+          if (!Array.isArray(sub.cross)) sub.cross = [];
+          if (!Array.isArray(sub.mapping)) sub.mapping = [];
+          if (!Array.isArray(sub.staff)) sub.staff = [];
+          if (typeof sub.bulkFile !== "string") sub.bulkFile = "";
+          if (typeof sub.crossFile !== "string") sub.crossFile = "";
+          if (typeof sub.mappingFile !== "string") sub.mappingFile = "";
+        });
       });
 
       function save() {
@@ -396,9 +534,18 @@
         return subs[activeSubIndex] || subs[0];
       }
 
+      function subItemCount(sub) {
+        return (
+          (sub.bulk ? sub.bulk.length : 0) +
+          (sub.cross ? sub.cross.length : 0) +
+          (sub.mapping ? sub.mapping.length : 0) +
+          (sub.staff ? sub.staff.length : 0)
+        );
+      }
+
       function projectTotalCount(projName) {
         const subs = (state[projName] && state[projName].subfolders) || [];
-        return subs.reduce((acc, s) => acc + (s.units ? s.units.length : 0) + (s.staff ? s.staff.length : 0), 0);
+        return subs.reduce((acc, s) => acc + subItemCount(s), 0);
       }
 
       function renderFolders() {
@@ -423,7 +570,7 @@
           const count = document.createElement("div");
           count.className = "muted";
           const subsLen = state[p.name].subfolders.length;
-          count.textContent = subsLen + " فولدر فرعي • " + projectTotalCount(p.name) + " عنصر";
+          count.textContent = subsLen + " فولدر فرعي • " + projectTotalCount(p.name) + " سجل";
 
           info.appendChild(title);
           info.appendChild(count);
@@ -451,8 +598,7 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "sub-btn" + (idx === activeSubIndex ? " active" : "");
-          const total = (sub.units ? sub.units.length : 0) + (sub.staff ? sub.staff.length : 0);
-          btn.textContent = "📁 " + sub.title + " (" + total + ")";
+          btn.textContent = "📁 " + sub.title + " (" + subItemCount(sub) + ")";
           btn.addEventListener("click", function () {
             activeSubIndex = idx;
             renderSubfolders();
@@ -460,6 +606,93 @@
           });
           list.appendChild(btn);
         });
+      }
+
+      function renderDynamicForm() {
+        const meta = SECTION_META[activeTab];
+        const container = document.getElementById("dynamic-form-fields");
+        container.innerHTML = "";
+        meta.fields.forEach(f => {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.id = "dyn-" + f.key;
+          input.placeholder = f.placeholder;
+          if (f.required) input.required = true;
+          container.appendChild(input);
+        });
+      }
+
+      function renderCabinSection(sub, fullLabel) {
+        const meta = SECTION_META[activeTab];
+        const list = sub[activeTab] || [];
+        const query = (document.getElementById("section-search").value || "").trim().toLowerCase();
+
+        document.querySelectorAll(".cabin-tab").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === activeTab);
+        });
+
+        document.getElementById("bulk-count").textContent = sub.bulk.length;
+        document.getElementById("cross-count").textContent = sub.cross.length;
+        document.getElementById("mapping-count").textContent = sub.mapping.length;
+
+        document.getElementById("tab-bulk-count").textContent = sub.bulk.length;
+        document.getElementById("tab-cross-count").textContent = sub.cross.length;
+        document.getElementById("tab-mapping-count").textContent = sub.mapping.length;
+
+        document.getElementById("active-tab-label").textContent = meta.title;
+        document.getElementById("form-tab-label").textContent = meta.title;
+        document.getElementById("table-title").textContent = "بيانات " + meta.title + " — " + fullLabel;
+        document.getElementById("section-file-label").textContent = sub[meta.fileKey] ? "ملف: " + sub[meta.fileKey] : "";
+
+        const thead = document.getElementById("cabin-thead");
+        thead.innerHTML = "<tr>" + meta.headers.map(h => `<th>${h}</th>`).join("") + "</tr>";
+
+        const tbody = document.getElementById("cabin-tbody");
+        tbody.innerHTML = "";
+
+        const filtered = list
+          .map((item, originalIndex) => ({ item, originalIndex }))
+          .filter(({ item }) => {
+            if (!query) return true;
+            return [item.col1, item.col2, item.col3, item.col4]
+              .some(v => (v || "").toString().toLowerCase().includes(query));
+          });
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="${meta.headers.length}" class="muted" style="text-align:center; padding:16px;">لا توجد بيانات في ${meta.title} داخل ${fullLabel}</td></tr>`;
+          return;
+        }
+
+        filtered.forEach(({ item, originalIndex }) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(item.col1 || "-")}</strong></td>
+            <td>${escapeHtml(item.col2 || "-")}</td>
+            <td>${escapeHtml(item.col3 || "-")}</td>
+            <td>${escapeHtml(item.col4 || "-")}</td>
+          `;
+          const actionTd = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "row-del-btn";
+          delBtn.textContent = "حذف";
+          delBtn.addEventListener("click", () => {
+            sub[activeTab].splice(originalIndex, 1);
+            save();
+            renderAll();
+          });
+          actionTd.appendChild(delBtn);
+          tr.appendChild(actionTd);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
       function deleteStaffMember(index) {
@@ -482,7 +715,6 @@
         const fullLabel = proj.name + " — " + sub.title;
         document.getElementById("active-title").textContent = fullLabel;
         document.getElementById("drop-folder").textContent = fullLabel;
-        document.getElementById("units-count").textContent = sub.units.length;
         document.getElementById("staff-count").textContent = sub.staff.length;
         document.getElementById("staff-file-label").textContent = sub.staffFile || "توزيعة الفنيين";
 
@@ -495,17 +727,7 @@
           img.style.display = "none";
         }
 
-        const tbody = document.getElementById("units-tbody");
-        tbody.innerHTML = "";
-        if (!sub.units.length) {
-          tbody.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center; padding:16px;">لا توجد وحدات داخل ${fullLabel} بعد</td></tr>`;
-        } else {
-          sub.units.forEach(u => {
-            const tr = document.createElement("tr");
-            tr.innerHTML = `<td>${u.cabin}</td><td><strong>${u.code}</strong></td><td>${u.neigh}</td><td>${u.status}</td>`;
-            tbody.appendChild(tr);
-          });
-        }
+        renderCabinSection(sub, fullLabel);
 
         const staffList = document.getElementById("staff-list");
         staffList.innerHTML = "";
@@ -516,17 +738,17 @@
             const div = document.createElement("div");
             div.className = "staff-item";
             const avatarHtml = s.photo
-              ? `<img src="${s.photo}" alt="${s.name}" class="staff-avatar" />`
+              ? `<img src="${s.photo}" alt="${escapeHtml(s.name)}" class="staff-avatar" />`
               : "";
-            
+
             const contentDiv = document.createElement("div");
             contentDiv.className = "staff-content";
             contentDiv.innerHTML = `
               ${avatarHtml}
               <div>
-                <div style="font-weight:bold;">${s.name}</div>
-                <div class="muted">${s.role} — ${s.zone}</div>
-                ${s.notes ? `<div style="color:#fcd34d; font-size:12px; margin-top:4px;">${s.notes}</div>` : ""}
+                <div style="font-weight:bold;">${escapeHtml(s.name)}</div>
+                <div class="muted">${escapeHtml(s.role)} — ${escapeHtml(s.zone)}</div>
+                ${s.notes ? `<div style="color:#fcd34d; font-size:12px; margin-top:4px;">${escapeHtml(s.notes)}</div>` : ""}
               </div>
             `;
 
@@ -546,8 +768,50 @@
       function renderAll() {
         renderFolders();
         renderSubfolders();
+        renderDynamicForm();
         renderWorkspace();
       }
+
+      document.querySelectorAll(".cabin-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.dataset.tab;
+          document.getElementById("section-search").value = "";
+          renderDynamicForm();
+          renderWorkspace();
+        });
+      });
+
+      document.getElementById("section-search").addEventListener("input", () => {
+        renderWorkspace();
+      });
+
+      document.getElementById("clear-section-btn").addEventListener("click", () => {
+        const meta = SECTION_META[activeTab];
+        const sub = currentSub();
+        if (!sub[activeTab].length) return;
+        if (confirm(`هل أنت متأكد من مسح جميع بيانات ${meta.title} داخل "${sub.title}"؟`)) {
+          sub[activeTab] = [];
+          sub[meta.fileKey] = "";
+          save();
+          renderAll();
+        }
+      });
+
+      document.getElementById("cabin-row-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const sub = currentSub();
+        const rowObj = {
+          col1: (document.getElementById("dyn-col1")?.value || "").trim(),
+          col2: (document.getElementById("dyn-col2")?.value || "").trim(),
+          col3: (document.getElementById("dyn-col3")?.value || "").trim(),
+          col4: (document.getElementById("dyn-col4")?.value || "").trim()
+        };
+        if (!rowObj.col1) return;
+        sub[activeTab].unshift(rowObj);
+        save();
+        e.target.reset();
+        renderAll();
+      });
 
       document.getElementById("add-sub-btn").addEventListener("click", () => {
         const input = document.getElementById("new-sub-name");
@@ -603,50 +867,48 @@
           .map(line => line.split(",").map(c => c.trim().replace(/^"|"$/g, "")));
       }
 
-      function applyRows(rows, fileName, mode) {
+      function detectSectionFromFileName(fileName, fallback) {
+        const lower = (fileName || "").toLowerCase();
+        if (lower.includes("cross") || lower.includes("كروس")) return "cross";
+        if (lower.includes("map") || lower.includes("ماب")) return "mapping";
+        if (lower.includes("bulk") || lower.includes("بالك") || lower.includes("لودر")) return "bulk";
+        return fallback || activeTab;
+      }
+
+      function applyCabinRows(rows, fileName, targetSection) {
         if (!rows || !rows.length) return;
         const sub = currentSub();
+        const section = targetSection || detectSectionFromFileName(fileName, activeTab);
         const first = (rows[0][0] || "").toString().trim().toLowerCase();
-        const hasHeader = ["cabin", "name", "project", "الاسم", "اسم الفني", "كود", "الكابينة"].includes(first);
-        const headers = hasHeader ? rows[0].map(h => (h || "").toString().trim().toLowerCase()) : null;
-        const body = hasHeader ? rows.slice(1) : rows;
-        const lower = (fileName || "").toLowerCase();
-
-        const isStaff =
-          mode === "staff" ||
-          lower.includes("توزيعة") ||
-          lower.includes("فني") ||
-          lower.includes("staff") ||
-          ["name", "الاسم", "اسم الفني"].includes(first) ||
-          (mode !== "units" && rows[0].length === 3);
+        const skipFirst = ["col1", "source", "from", "a-side", "bulk", "cross", "mapping", "العمود", "المصدر"].some(k => first.startsWith(k));
+        const body = skipFirst ? rows.slice(1) : rows;
 
         body.forEach(cols => {
           const clean = cols.map(c => (c === undefined || c === null ? "" : c.toString().trim()));
           if (!clean.some(Boolean)) return;
-          const map = {};
-          if (headers) headers.forEach((h, i) => { if (h) map[h] = clean[i] || ""; });
-
-          if (isStaff) {
-            sub.staff.unshift({
-              name: map["name"] || map["الاسم"] || map["اسم الفني"] || clean[0] || "-",
-              role: map["role"] || map["التخصص"] || map["الدور"] || clean[1] || "فني",
-              zone: map["zone"] || map["التوزيعة"] || map["النطاق"] || clean[2] || sub.title,
-              notes: map["notes"] || map["ملاحظات"] || clean[3] || "",
-              photo: ""
-            });
-          } else {
-            sub.units.unshift({
-              cabin: map["cabin"] || map["الكابينة"] || map["كود الكابينة"] || clean[0] || "-",
-              code: map["code"] || map["رقم الوحدة"] || map["الوحدة"] || clean[1] || "-",
-              neigh: map["neigh"] || map["المجاورة"] || map["القطاع"] || clean[2] || sub.title,
-              status: map["status"] || map["الحالة"] || clean[3] || "سليم 100%"
-            });
-          }
+          sub[section].unshift({
+            col1: clean[0] || "-",
+            col2: clean[1] || "",
+            col3: clean[2] || "",
+            col4: clean[3] || ""
+          });
         });
 
-        if (isStaff && fileName) sub.staffFile = fileName;
+        if (fileName) sub[SECTION_META[section].fileKey] = fileName;
+        activeTab = section;
         save();
         renderAll();
+      }
+
+      function normalizeCabinItem(item) {
+        if (!item || typeof item !== "object") return null;
+        const vals = Object.values(item).map(v => (v === undefined || v === null ? "" : String(v).trim()));
+        return {
+          col1: item.col1 ?? item.source ?? item.from ?? item.cabin ?? vals[0] ?? "-",
+          col2: item.col2 ?? item.target ?? item.to ?? vals[1] ?? "",
+          col3: item.col3 ?? item.cable ?? item.type ?? vals[2] ?? "",
+          col4: item.col4 ?? item.status ?? item.notes ?? vals[3] ?? ""
+        };
       }
 
       function handleFile(file, mode) {
@@ -661,7 +923,8 @@
             const wb = XLSX.read(arr, { type: "array" });
             const ws = wb.Sheets[wb.SheetNames[0]];
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-            applyRows(rows, file.name, mode || "auto");
+            const target = mode === "auto" ? detectSectionFromFileName(file.name, activeTab) : mode;
+            applyCabinRows(rows, file.name, target);
           };
           reader.readAsArrayBuffer(file);
           return;
@@ -673,24 +936,32 @@
           if (lower.endsWith(".json")) {
             try {
               const parsed = JSON.parse(text);
-              if (Array.isArray(parsed.units)) sub.units.unshift(...parsed.units);
+              if (Array.isArray(parsed.bulk)) {
+                sub.bulk.unshift(...parsed.bulk.map(normalizeCabinItem).filter(Boolean));
+              }
+              if (Array.isArray(parsed.cross)) {
+                sub.cross.unshift(...parsed.cross.map(normalizeCabinItem).filter(Boolean));
+              }
+              if (Array.isArray(parsed.mapping)) {
+                sub.mapping.unshift(...parsed.mapping.map(normalizeCabinItem).filter(Boolean));
+              }
               if (Array.isArray(parsed.staff)) {
                 sub.staff.unshift(...parsed.staff);
                 sub.staffFile = file.name;
-              } else if (Array.isArray(parsed)) {
-                if (mode === "staff" || lower.includes("توزيعة") || lower.includes("فني")) {
-                  sub.staff.unshift(...parsed);
-                  sub.staffFile = file.name;
-                } else {
-                  sub.units.unshift(...parsed);
-                }
+              }
+              if (Array.isArray(parsed)) {
+                const target = mode === "auto" ? detectSectionFromFileName(file.name, activeTab) : mode;
+                sub[target].unshift(...parsed.map(normalizeCabinItem).filter(Boolean));
+                sub[SECTION_META[target].fileKey] = file.name;
+                activeTab = target;
               }
               save();
               renderAll();
             } catch (err) {}
             return;
           }
-          applyRows(parseCSV(text), file.name, mode || "auto");
+          const target = mode === "auto" ? detectSectionFromFileName(file.name, activeTab) : mode;
+          applyCabinRows(parseCSV(text), file.name, target);
         };
         reader.readAsText(file, "UTF-8");
       }
@@ -715,38 +986,36 @@
       });
 
       const dropBox = document.getElementById("drop-box");
-      dropBox.addEventListener("dragover", e => e.preventDefault());
+      dropBox.addEventListener("dragover", e => {
+        e.preventDefault();
+        dropBox.classList.add("dragover");
+      });
+      dropBox.addEventListener("dragleave", () => {
+        dropBox.classList.remove("dragover");
+      });
       dropBox.addEventListener("drop", e => {
         e.preventDefault();
+        dropBox.classList.remove("dragover");
         if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-          handleFile(e.dataTransfer.files[0], "auto");
+          handleFile(e.dataTransfer.files[0], activeTab);
         }
       });
 
-      document.getElementById("units-input").addEventListener("change", e => {
-        handleFile(e.target.files[0], "units");
+      document.getElementById("bulk-file-input").addEventListener("change", e => {
+        handleFile(e.target.files[0], "bulk");
         e.target.value = "";
       });
-      document.getElementById("staff-input").addEventListener("change", e => {
-        handleFile(e.target.files[0], "staff");
+      document.getElementById("cross-file-input").addEventListener("change", e => {
+        handleFile(e.target.files[0], "cross");
+        e.target.value = "";
+      });
+      document.getElementById("mapping-file-input").addEventListener("change", e => {
+        handleFile(e.target.files[0], "mapping");
         e.target.value = "";
       });
       document.getElementById("json-input").addEventListener("change", e => {
         handleFile(e.target.files[0], "auto");
         e.target.value = "";
-      });
-
-      document.getElementById("unit-form").addEventListener("submit", e => {
-        e.preventDefault();
-        currentSub().units.unshift({
-          cabin: document.getElementById("u-cabin").value.trim(),
-          code: document.getElementById("u-code").value.trim(),
-          neigh: document.getElementById("u-neigh").value.trim(),
-          status: document.getElementById("u-status").value
-        });
-        save();
-        e.target.reset();
-        renderAll();
       });
 
       document.getElementById("staff-form").addEventListener("submit", e => {
